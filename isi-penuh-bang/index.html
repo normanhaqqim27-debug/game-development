@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Isi Penuh, Bang!</title>
-<meta name="claude:search" content="Isi Penuh, Bang! (dahulu Stesen Minyak 3D). Permainan pengurusan masa untuk telefon dalam Bahasa Melayu. Pemain mengurus stesen minyak selama 7 hari: padankan kereta dengan pam RON95, RON97 atau Diesel, kutip bayaran, order tanker, jaga aliran tunai dan elak jem. Pilihan mod CODO atau DODO. Ada pekerja, lencana, cawangan, cabaran harian dan enam lokasi. Grafik 3D kartun dengan cahaya pagi ke malam. Petrol station tycoon, time management game, gas station rush.">
+<meta name="claude:search" content="Isi Penuh, Bang!. Permainan pengurusan masa untuk telefon dalam Bahasa Melayu. Pemain mengurus stesen minyak selama 7 hari: padankan kereta dengan pam RON95, RON97 atau Diesel, kutip bayaran, order tanker, jaga aliran tunai dan elak jem. Pilihan mod CODO atau DODO. Ada pekerja, lencana, cawangan, cabaran harian dan enam lokasi. Grafik 3D kartun dengan cahaya pagi ke malam. Petrol station tycoon, time management game, gas station rush.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 :root{--ink:#10292c;--teal:#0a6e70;--deep:#063f44;--yel:#ffc91f;--red:#e5263c;--grn:#1fb455;--w:#fff}
@@ -124,6 +124,12 @@ a.big{display:grid;place-items:center;text-decoration:none;background:#1fb455;co
 .sw button{font-size:13px;color:#fff;padding:0}
 .set{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px;text-align:left;flex:none}
 .seg.s3{grid-template-columns:repeat(3,1fr)}
+#ov{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#ov.mid{justify-content:safe center}
+#ov>.bd{min-height:112px}
+#rot{position:fixed;inset:0;z-index:9;display:none;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:var(--deep)}
+#rot svg{width:72px;color:var(--yel)}
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px) and (pointer:coarse){#rot{display:grid}}
 </style>
 </head>
 <body>
@@ -132,6 +138,7 @@ a.big{display:grid;place-items:center;text-decoration:none;background:#1fb455;co
 <canvas id="cv" tabindex="0" aria-label="Kawasan stesen minyak. Ketuk kereta, kemudian ketuk pam yang sepadan."></canvas>
 <canvas id="fw" aria-hidden="true" hidden></canvas>
 <div id="ov" class="ti"><h1>Isi Penuh, Bang!</h1></div>
+<div id="rot"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 5v12h8V5zM11 19v1h2v-1z"/></svg><h2>Tegakkan telefon</h2><p>Game ini dimainkan secara menegak. Permainan dijeda dan disimpan.</p></div>
 <div id="ba" role="status" hidden></div>
 <div id="no" hidden><h2>Grafik 3D tak dapat dibuka</h2><p>Semak sambungan internet, kemudian buka semula halaman ini.</p></div>
 </div>
@@ -197,6 +204,7 @@ const loadCo=s=>{const o=v=>v&&typeof v==='object'?v:{};for(const k in o(s.bdg))
  if(['auto','cantik','laju'].includes(s.gfx))gfx=s.gfx;fpsOn=!!s.fpsOn;mus=s.mus!==false;eff=s.eff!==false;
  /* pemain lama: kira semula apa yang dah dicapai */
  if(!s.co){if(Object.keys(best).some(k=>'*#'.includes(k[0])))award('mula',1);for(const k of['codo','codo-santai','dodo','dodo-santai'])if(best[k]!==undefined)award('menang',1);if(best.dodo!==undefined)award('dodo',1);for(const k in best)if(k[0]==='#'&&best[k]>=14)award('jauh',1);if(mine&&mine.d>=7&&mine.p>0)branch(mine.l,1);if(s.G&&s.G.endless&&LOC[s.G.loc])branch(s.G.loc,1)}};
+/* kunci simpanan kekal nama lama supaya pemain sedia ada tak hilang permainan */
 const savedG=()=>{try{return JSON.parse(localStorage.getItem('stesen-minyak-3d')).G||null}catch(e){return null}};
 const store=()=>{try{localStorage.setItem('stesen-minyak-3d',JSON.stringify({G:!G||G.demo||G.daily?savedG():G.over?null:G,best,mute,easy,loc,skin,board,mine,seen,dboard,dmine,bdg,cnt,co,gfx,fpsOn,mus,eff}))}catch(e){}};
 const mkPumps=n=>LOC[G.loc].p.slice(0,n).map(k=>({k,st:'free',a:0,car:null}));
@@ -332,7 +340,7 @@ const finish=why=>{if(G.daily!==undefined){G.over='daily';screen='over';const e=
 /* ================= SUSUN ATUR SKRIN ================= */
 let W=0,H=0,u=1,hud={},ops={},btn={},road={};
 const PHONE_DPR=2;
-const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(PHONE_DPR,devicePixelRatio||1);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);u=Math.min(W/390,H/760);
+const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(PHONE_DPR,devicePixelRatio||1);if(!r.width)return;if(getComputedStyle($('rot')).display!=='none')pause();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);u=Math.min(W/390,H/760);
  hud={x:0,y:0,w:W,h:H*.15};ops={x:0,y:H*.15,w:W,h:H*.1};
  const b=Math.max(40,42*u);btn={pause:{x:W-b-6,y:5,w:b,h:b},mute:{x:W-b*2-12,y:5,w:b,h:b},order:{x:W*.57,y:ops.y+3,w:W*.43-8,h:ops.h-6}};KEYS.forEach((k,i)=>btn[k]={x:8,y:ops.y+ops.h*(.04+i*.31),w:W*.57-16,h:ops.h*.29});
  renderer.setPixelRatio(d*quality);renderer.setSize(W,H,false);aim()};
