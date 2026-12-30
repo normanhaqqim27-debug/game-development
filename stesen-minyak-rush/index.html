@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Stesen Minyak Rush</title>
+<meta name="claude:search" content="Permainan pengurusan masa untuk telefon dalam Bahasa Melayu. Pemain mengurus stesen minyak selama 7 hari: padankan kereta dengan pam RON95, RON97 atau Diesel, kutip bayaran, order tanker, jaga aliran tunai dan elak jem. Pilihan mod CODO atau DODO. Gaya kartun 2D berwarna terang. Petrol station tycoon, time management game, gas station rush.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+:root{--ink:#10292c;--teal:#0a6e70;--deep:#063f44;--yel:#ffc91f;--red:#e5263c;--grn:#1fb455;--w:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--w);color-scheme:dark;font:700 clamp(13px,1.95vh,17px)/1.3 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#app{position:relative;height:100%;width:min(100vw,66vh);margin:auto;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.3vh;padding:2vh 16px;background:#063f44f0}
+#ov[hidden]{display:none}
+#ov.ti{background:none}
+#ov.mid{justify-content:center;text-align:center}
+h1{margin:1vh 0 auto;font-size:clamp(34px,7vh,58px);line-height:.95;text-align:center;color:var(--yel);-webkit-text-stroke:1.1vh var(--deep);paint-order:stroke fill;font-weight:900}
+h2{margin:0;font-size:clamp(23px,4vh,34px);line-height:1.05;font-weight:900}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card{text-align:left;border-radius:2.4vh;padding:1.5vh 16px;color:var(--ink);background:var(--w);box-shadow:0 .7vh 0 #0005;display:grid;gap:.35vh}
+.card:active,.big:active,.up button:active{transform:translateY(.4vh)}
+.card b{font-size:clamp(22px,3.5vh,30px);line-height:1;font-weight:900}
+.card.d{background:var(--yel)}
+.card span{display:flex;justify-content:space-between;gap:8px}
+.card small{font-size:clamp(13px,1.7vh,15px)}
+.big{min-height:clamp(46px,7vh,64px);border-radius:2vh;background:var(--yel);color:var(--ink);font-size:clamp(18px,2.7vh,24px);font-weight:900;box-shadow:0 .7vh 0 #a97c00;flex:none}
+.big.r{background:var(--red);color:#fff;box-shadow:0 .7vh 0 #8a0f1f}
+.ln{background:none;min-height:44px;text-decoration:underline}
+dl{margin:0;background:var(--w);color:var(--ink);border-radius:1.6vh;padding:1.1vh 14px}
+dl div{display:flex;justify-content:space-between;padding:.35vh 0}
+dd{margin:0;font-variant-numeric:tabular-nums}
+.neg{color:#c0142b}.pos{color:#0b7a37}
+dl .net{border-top:2px solid var(--ink);margin-top:.5vh;padding-top:.7vh;font-size:clamp(16px,2.5vh,21px);font-weight:900}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh;flex:1 1 auto;max-height:46vh}
+.up button{border-radius:1.6vh;background:var(--teal);box-shadow:0 .5vh 0 #04292c;padding:.6vh 10px;text-align:left;display:flex;flex-direction:column;justify-content:center;min-height:8.5vh;line-height:1.15}
+.up button b{font-size:clamp(14px,2.2vh,19px)}
+.up small{font-size:clamp(12px,1.6vh,14px)}
+.up em{font-style:normal;color:var(--yel);font-weight:900}
+.up .w{grid-column:1/-1;min-height:44px}
+.up button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv" tabindex="0" aria-label="Kawasan stesen minyak. Ketuk kereta, kemudian ketuk pam yang sepadan."></canvas>
+<div id="ov" class="ti"><h1>Stesen Minyak Rush</h1></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),main=cv.getContext('2d'),TAU=Math.PI*2;
+const rnd=n=>Math.floor(Math.random()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+let c=main;/* konteks lukisan semasa */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,FONT='"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif';
+const rm=v=>(v<0?'-':'')+'RM'+Math.abs(Math.round(v)).toLocaleString('en-MY');
+
+/* ================= TETAPAN PERMAINAN ================= */
+const FUEL={r95:{n:'RON95',s:'95',col:'#ffc91f',dk:'#c99400',ink:'#10292c',price:2.05},r97:{n:'RON97',s:'97',col:'#1fb455',dk:'#0c7a35',ink:'#fff',price:3.2},dsl:{n:'Diesel',s:'D',col:'#2b2f36',dk:'#0f1114',ink:'#fff',price:2.15}};
+const KEYS=Object.keys(FUEL);
+const MODE={codo:{n:'CODO',cash:1500,mg:.08,ops:60,cap:600,load:300,fee:10,rate:1},dodo:{n:'DODO',cash:5000,mg:.2,ops:200,cap:800,load:500,fee:20,rate:1.28}};
+const DAY=60,DAYS=7,RUSH=[20,40],PUMPS=['r95','r97','r95','dsl','r95','dsl'],CARCOL=['#e5263c','#2f7fe0','#f4f6f8','#ff8a1f','#8a4fd0','#17b3a6','#f06aa8'];
+const UPS={pump:{n:'Pam Laju',t:'Isi minyak +30% lebih laju',max:3,c:[120,190,280]},auto:{n:'Juruwang Auto',t:'Bayaran dikutip sendiri',max:1,c:[260]},mart:{n:'Naik Taraf Mart',t:'Pelanggan belanja lebih',max:3,c:[110,180,260]},lane:{n:'Besarkan Lorong',t:'Muat 6 kereta sebelum jem',max:1,c:[150]},isle:{n:'Tambah pulau pam',t:'',max:2,c:[240,320]}};
+const M=()=>MODE[G.mode],cap=()=>G.up.lane?6:4,slots=()=>G.up.lane?8:7,rush=()=>G.t>=RUSH[0]&&G.t<RUSH[1];
+
+let G=null,screen='title',best={},mute=false,sel=null,drag=null,pick=null,fx=[],shake=0,last=0,clock=0,msg='',msgT=0;
+const store=()=>{try{localStorage.setItem('stesen-minyak-rush',JSON.stringify({G:G&&!G.demo&&!G.over?G:null,best,mute}))}catch(e){}};
+const mkPumps=n=>PUMPS.slice(0,n).map(k=>({k,st:'free',a:0,car:null}));
+const newDay=()=>{G.t=0;G.next=.6;G.q=Array(8).fill(null);G.p=mkPumps(4+G.up.isle);G.del=[];G.L={fuel:0,mart:0,ops:0,stock:0,cars:0,lost:0};G.jam=0;sel=drag=null;fx=[];shake=0};
+const newGame=mode=>{const m=MODE[mode];G={mode,day:1,cash:m.cash,rep:70,tank:{r95:m.cap*.75,r97:m.cap*.75,dsl:m.cap*.75},up:{pump:0,auto:0,mart:0,lane:0,isle:0},sum:0,served:0,uid:1};newDay()};
+const say=(t,s=2)=>{msg=t;msgT=s};
+
+/* ================= AUDIO PROSEDUR ================= */
+let ac=null,master=null,noiseBuf=null,beat=0,nextNote=0;
+const wake=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=mute?0:1;master.connect(ac.destination);noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state!=='running')ac.resume()}catch(e){}};
+const tone=(f,at=0,len=.12,type='triangle',v=.12,to=f)=>{if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(master);o.start(t);o.stop(t+len+.03)};
+const noise=(at,len,freq,v)=>{if(!ac)return;const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;b.type='bandpass';b.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b).connect(g).connect(master);s.start(t,Math.random()*.4,len+.05)};
+const sfx={tap:()=>tone(480,0,.06),no:()=>tone(180,0,.14,'square',.05,120),
+ pump:()=>{noise(0,.7,700,.12);tone(85,0,.7,'sawtooth',.04,120)},ready:()=>{tone(880,0,.09);tone(1175,.09,.14)},
+ cash:()=>{noise(0,.06,3500,.2);tone(1568,.05,.1,'square',.05);tone(2093,.13,.4,'triangle',.14);noise(.1,.12,6000,.08)},
+ horn:()=>{for(const f of[392,494]){tone(f,0,.16,'sawtooth',.06);tone(f,.22,.34,'sawtooth',.06)}},
+ truck:()=>{tone(150,0,.5,'sawtooth',.06,110);noise(0,.6,300,.12)},rush:()=>[660,880,660,880].forEach((f,i)=>tone(f,i*.13,.12,'square',.06)),
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,i*.2,.35))};
+const CH=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],MEL=[4,2,1,2,4,5,4,2,3,1,2,4,5,4,2,0],SCALE=[523,587,659,784,880,1047];
+const music=()=>{if(!ac||screen!=='play'||ac.state!=='running')return;const st=rush()?.15:.19;if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;while(nextNote<ac.currentTime+.2){const at=nextNote-ac.currentTime,ch=CH[(beat>>3)%4];if(beat%4===0)tone(ch[0]/2,at,.2,'triangle',.09);if(beat%4===2){ch.forEach(f=>tone(f,at,.09,'square',.012));noise(at,.04,7000,.05)}if(beat%2===0||beat%16>12)tone(SCALE[MEL[(beat>>1)%16]],at,.14,'triangle',.035);beat++;nextNote+=st}};
+
+/* ================= LOGIK ================= */
+const spawn=()=>{let i=-1;for(let j=0;j<slots();j++)if(!G.q[j]){i=j;break}
+ if(i<0){G.rep-=2;G.L.lost++;say('Jalan penuh! Pelanggan pergi ke stesen lain');return}
+ const r=Math.random(),k=r<.54?'r95':r<.76?'r97':'dsl',kind=k==='dsl'?(Math.random()<.5?'lori':'pikap'):k==='r95'&&Math.random()<.25?'motor':'kereta';
+ const l=kind==='motor'?10+rnd(6):kind==='lori'?52+rnd(20):28+rnd(20),max=clamp(27-G.day*.9,20,27);
+ G.q[i]={id:G.uid++,k,kind,l,col:CARCOL[rnd(CARCOL.length)],pat:max,max,in:0,honk:0}};
+const okPump=(car,p)=>car&&p.st==='free'&&p.k===car.k&&G.tank[car.k]>=car.l;
+const send=(i,j)=>{const car=G.q[i],p=G.p[j];if(!car||!p)return false;
+ if(p.k!==car.k){say(`Kereta ini perlukan ${FUEL[car.k].n}`);sfx.no();return false}
+ if(p.st!=='free'){say('Pam ini masih digunakan');sfx.no();return false}
+ if(G.tank[car.k]<car.l){say(`Stok ${FUEL[car.k].n} tak cukup. Order tanker!`);sfx.no();return false}
+ const s=slotRect(i);G.tank[car.k]-=car.l;G.q[i]=null;p.car=car;p.st='in';p.a=0;p.fx=(s.x+s.w/2)/W;p.fy=(s.y+s.h*.66)/H;if(sel===i)sel=null;sfx.tap();return true};
+const collect=j=>{const p=G.p[j];if(p.st!=='done')return;const v=p.car.l*FUEL[p.k].price,buy=Math.random()<.65+.08*G.up.mart?(5+rnd(9))*(1+.6*G.up.mart):0;
+ G.cash+=v+buy;G.L.fuel+=v;G.L.mart+=buy;G.L.cars++;G.served++;G.rep=Math.min(100,G.rep+1);p.st='out';p.a=0;sfx.cash();
+ const r=pumpRect(j),x=r.x+r.w/2,y=r.y+r.h*.7;for(let i=0;i<(calm?2:9);i++)fx.push({ty:'note',x,y,vx:(Math.random()-.5)*260*u,vy:-(120+Math.random()*200)*u,t:0,d:.9+Math.random()*.4,r:Math.random()*6});
+ fx.push({ty:'txt',x,y:r.y+r.h*.42,t:0,d:1.1,s:'+'+rm(v),col:'#ffe15a'});if(buy)fx.push({ty:'txt',x:ops.x+ops.w*.3,y:ops.y+ops.h*.3,t:0,d:1.1,s:'Mart +'+rm(buy),col:'#fff'})};
+const orderKey=()=>{const free=KEYS.filter(k=>!G.del.some(d=>d.k===k));if(pick&&free.includes(pick)&&G.tank[pick]<M().cap*.95)return pick;return free.sort((a,b)=>G.tank[a]-G.tank[b])[0]||null};
+const orderInfo=k=>{const m=M(),cost=FUEL[k].price-m.mg,l=Math.floor(Math.min(m.load,m.cap-G.tank[k],(G.cash-m.fee)/cost)/10)*10;return{l,rm:l*cost+m.fee}};
+const order=()=>{const k=orderKey();if(!k)return say('Semua tanker sedang dalam perjalanan');const o=orderInfo(k);
+ if(o.l<50){sfx.no();return say(G.tank[k]>M().cap*.8?`Tangki ${FUEL[k].n} masih penuh`:'Tunai tak cukup untuk order')}
+ G.cash-=o.rm;G.L.stock+=o.rm;G.del.push({k,l:o.l,t:0,d:5});pick=null;sfx.truck();say(`Tanker ${FUEL[k].n} ${o.l}L dalam perjalanan`)};
+const step=dt=>{const before=rush();G.t+=dt;msgT-=dt;
+ if(!before&&rush()){sfx.rush()}
+ G.next-=dt;if(G.next<=0&&G.t<DAY-2){spawn();G.next=clamp(4.1-G.day*.17,2.8,4)/M().rate/(.8+G.rep/350)*(rush()?.5:1)*(.8+Math.random()*.4)}
+ let n=0;G.q.forEach((k,i)=>{if(!k)return;n++;k.in=Math.min(1,k.in+dt*2);k.pat-=dt;
+  if(k.pat<k.max*.3){k.honk-=dt;if(k.honk<=0){k.honk=3;k.hs=.5;sfx.horn();G.rep-=.6;if(!calm)shake=Math.max(shake,.28)}}
+  k.hs=Math.max(0,(k.hs||0)-dt);
+  if(k.pat<=0){G.q[i]=null;if(sel===i)sel=null;if(drag&&drag.i===i)drag=null;G.rep-=5;G.L.lost++;const s=slotRect(i);fx.push({ty:'txt',x:s.x+s.w/2,y:s.y+s.h*.4,t:0,d:1.2,s:'Pergi!',col:'#ff6b7a'})}});
+ G.jam=n>cap()?G.jam+dt:0;if(G.jam>0)G.rep-=dt*1.6;
+ const rate=9*1.3**G.up.pump;
+ G.p.forEach((p,j)=>{if(p.st==='in'){p.a+=dt/.6;if(p.a>=1){p.st='fill';p.a=0;sfx.pump()}}
+  else if(p.st==='fill'){p.a+=dt*rate/p.car.l;if(p.a>=1){p.st='done';p.a=0;sfx.ready()}}
+  else if(p.st==='done'){p.a+=dt;if(G.up.auto&&p.a>.5)collect(j)}
+  else if(p.st==='out'){p.a+=dt/.6;if(p.a>=1){p.st='free';p.car=null}}});
+ G.del=G.del.filter(d=>{d.t+=dt;if(d.t<d.d)return true;G.tank[d.k]=Math.min(M().cap,G.tank[d.k]+d.l);sfx.ready();say(`Stok ${FUEL[d.k].n} dah sampai`);return false});
+ if(G.rep<=0){G.rep=0;return finish('rep')}
+ if(G.t>=DAY)endDay()};
+const endDay=()=>{G.p.forEach((p,j)=>{if(p.car&&p.st!=='out'){p.st='done';collect(j)}});G.del.forEach(d=>G.tank[d.k]=Math.min(M().cap,G.tank[d.k]+d.l));G.del=[];sel=drag=null;
+ G.L.ops=M().ops+(G.up.auto?15:0);G.cash-=G.L.ops;G.L.net=G.L.fuel+G.L.mart-G.L.ops-G.L.stock;G.sum+=G.L.net;
+ if(G.cash<0)return finish('broke');if(G.day>=DAYS)return finish('win');screen='report';G.phase='report';sfx.win();store();showReport()};
+const finish=why=>{G.over=why;screen='over';const b=best[G.mode]||0;if(why==='win')best[G.mode]=Math.max(b,Math.round(G.cash));store();why==='win'?sfx.win():sfx.lose();showOver(why)};
+
+/* ================= SUSUN ATUR ================= */
+let W=0,H=0,u=1,bgc=null,bgKey='',hud={},ops={},zone={},road={},btn={};
+const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);u=Math.min(W/390,H/760);
+ hud={x:0,y:0,w:W,h:H*.15};ops={x:0,y:H*.15,w:W,h:H*.2};zone={x:0,y:H*.35,w:W,h:H*.45};road={x:0,y:H*.8,w:W,h:H*.2};
+ const b=Math.max(40,42*u);btn={pause:{x:W-b-6,y:5,w:b,h:b},mute:{x:W-b*2-12,y:5,w:b,h:b},order:{x:W*.57,y:ops.y+ops.h*.47,w:W*.43-8,h:ops.h*.47}};KEYS.forEach((k,i)=>btn[k]={x:8,y:ops.y+ops.h*(.47+i*.16),w:W*.57-16,h:ops.h*.15});bgKey=''};
+const pumpRect=j=>{const n=G.p.length,rows=Math.ceil(n/2),g=7*u,w=(W-g*3)/2,h=(zone.h-g*(rows+1))/rows;return{x:g+(j%2)*(w+g),y:zone.y+g+(j>>1)*(h+g),w,h}};
+const slotRect=i=>{const w=(W-8)/slots();return{x:4+i*w,y:road.y,w,h:road.h}};
+const inR=(r,x,y,m=0)=>x>=r.x-m&&x<=r.x+r.w+m&&y>=r.y-m&&y<=r.y+r.h+m;
+
+/* ================= LUKISAN ================= */
+const rr=(x,y,w,h,r,f,s,lw)=>{r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw||2;c.stroke()}};
+const T=(s,x,y,z,col='#fff',al='left',out,max)=>{c.font=`900 ${z}px ${FONT}`;c.textAlign=al;c.textBaseline='middle';if(out){c.lineJoin='round';c.strokeStyle=out;c.lineWidth=z*.24;c.strokeText(s,x,y,max)}c.fillStyle=col;c.fillText(s,x,y,max)};
+const drop=(x,y,r,k)=>{const f=FUEL[k];c.beginPath();c.moveTo(x,y-r*1.250);c.bezierCurveTo(x+r*.5,y-r*.5,x+r,y-r*.1,x+r,y+r*.3);c.arc(x,y+r*.3,r,0,Math.PI);c.bezierCurveTo(x-r,y-r*.1,x-r*.5,y-r*.5,x,y-r*1.250);c.fillStyle=f.col;c.fill();c.lineWidth=r*.14;c.strokeStyle=f.dk;c.stroke();T(f.s,x,y+r*.34,r*(f.s.length>1?1.02:1.25),f.ink,'center')};
+/* kereta dari atas, menghala ke atas; s = lebar */
+const car=(k,x,y,s,rot=0)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(s/40,s/40);const q=k.col;
+ rr(k.kind==='motor'?-8:-19,-30,k.kind==='motor'?22:44,68,10,'#0003');
+ if(k.kind==='motor'){rr(-3.500,-29,7,17,3.500,'#15181c');rr(-3.500,14,7,17,3.500,'#15181c');rr(-6,-17,12,36,6,q);rr(-15,-17,30,4,2,'#333a42');c.fillStyle='#24405e';c.beginPath();c.ellipse(0,4,12,9,0,0,TAU);c.fill();c.beginPath();c.arc(0,-1,8.500,0,TAU);c.fillStyle='#fff';c.fill();c.fillStyle=q;c.fillRect(-2,-9,4,16)}
+ else{for(const[a,b]of[[-21,-23],[15,-23],[-21,14],[15,14]])rr(a,b,6,13,2,'#15181c');
+  if(k.kind==='lori'){rr(-18,-36,36,24,6,q);rr(-14,-32,28,10,3,'#1d3444');rr(-13,-31,10,3,1.500,'#8fd0ea');rr(-20,-10,40,46,3,'#e9edf0');c.strokeStyle='#b6c0c7';c.lineWidth=1.500;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-20,0+i*10);c.lineTo(20,0+i*10);c.stroke()}rr(12,-10,8,46,3,'#0000001c');c.fillStyle=q;c.fillRect(-20,-10,40,5)}
+  else{rr(-18,-34,36,68,11,q);rr(8,-32,10,64,8,'#0000001f');rr(-15,-31,5,26,3,'#ffffff55');
+   c.fillStyle='#1d3444';c.beginPath();c.moveTo(-13,-9);c.lineTo(-11,-18);c.quadraticCurveTo(0,-22,11,-18);c.lineTo(13,-9);c.closePath();c.fill();c.fillStyle='#8fd0ea';c.beginPath();c.moveTo(-9,-11);c.lineTo(-8,-17);c.lineTo(-2,-18.500);c.lineTo(-5,-11);c.fill();
+   if(k.kind==='pikap'){rr(-14,-8,28,14,3,q,'#0002',1);rr(-14,9,28,21,3,'#2b3138');c.strokeStyle='#4c555e';c.lineWidth=1.500;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-8+i*8,11);c.lineTo(-8+i*8,28);c.stroke()}}
+   else{rr(-13,-8,26,21,5,q,'#0002',1);rr(-10,-6,10,3,1.500,'#ffffff66');c.fillStyle='#1d3444';c.beginPath();c.moveTo(-12,16);c.lineTo(12,16);c.lineTo(10,23);c.lineTo(-10,23);c.fill()}}
+  rr(-15,-36,8,5,2,'#fff6bf');rr(7,-36,8,5,2,'#fff6bf');rr(-15,31,8,4,1.500,'#d3132b');rr(7,31,8,4,1.500,'#d3132b')}
+ c.restore()};
+const pumpArt=(x,y,h,k)=>{const f=FUEL[k],w=h*.52;rr(x-w*.7,y+h*.44,w*1.4,h*.12,h*.05,'#8b98a5');rr(x-w/2+w*.08,y-h/2+h*.04,w,h,h*.09,'#0003');rr(x-w/2,y-h/2,w,h,h*.09,'#fff');rr(x-w/2,y-h/2,w,h*.26,h*.09,f.col);c.fillStyle=f.col;c.fillRect(x-w/2,y-h*.32,w,h*.08);T(f.s==='D'?'D':f.s,x,y-h*.355,h*.19,f.ink,'center');rr(x-w*.34,y-h*.18,w*.68,h*.2,h*.03,'#123237');T('RM',x,y-h*.08,h*.12,'#7dffb2','center');c.fillStyle='#c4ced6';for(let i=0;i<6;i++)c.fillRect(x-w*.3+(i%3)*w*.22,y+h*.09+(i>2?h*.1:0),w*.15,h*.06);c.strokeStyle='#23282e';c.lineWidth=h*.045;c.beginPath();c.moveTo(x+w/2,y-h*.1);c.bezierCurveTo(x+w*.95,y-h*.1,x+w*.75,y+h*.4,x+w*.52,y+h*.24);c.stroke()};
+const mkBg=()=>{const key=[W,H,G.p.length,G.up.mart,G.up.lane].join();if(key===bgKey)return;bgKey=key;const d=cv.width/W,b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;c=b.getContext('2d');c.scale(d,d);
+ /* mart */
+ const o=ops,g=c.createLinearGradient(0,o.y,0,o.y+o.h);g.addColorStop(0,'#8fdcf0');g.addColorStop(1,'#d8f5ee');c.fillStyle=g;c.fillRect(0,o.y,W,o.h);
+ c.fillStyle='#5fc27c';for(const[x,r]of[[.02,.2],[.95,.22],[.86,.15]]){c.beginPath();c.arc(W*x,o.y+o.h*.34,o.h*r,0,TAU);c.fill()}
+ const mx=W*.13,mw=W*.72,my=o.y+o.h*.05,mh=o.h*.38;rr(mx,my,mw,mh,5*u,'#fff');c.fillStyle='#0a6e70';c.fillRect(mx,my,mw,mh*.36);T(G.up.mart?'MART '+'★'.repeat(G.up.mart):'KEDAI SERBANEKA',mx+mw/2,my+mh*.19,mh*.27,'#fff','center');
+ for(let i=0;i<12;i++){c.fillStyle=i%2?'#fff':'#e5263c';const w=mw/12;c.beginPath();c.moveTo(mx+i*w,my+mh*.36);c.lineTo(mx+(i+1)*w,my+mh*.36);c.lineTo(mx+(i+1)*w,my+mh*.5);c.arc(mx+(i+.5)*w,my+mh*.5,w/2,0,Math.PI);c.fill()}
+ for(let i=0;i<4;i++){const x=mx+mw*(.04+i*.25);if(i===2){rr(x,my+mh*.6,mw*.17,mh*.4,2,'#1d3444');rr(x+mw*.082,my+mh*.6,2,mh*.4,0,'#8fd0ea');continue}rr(x,my+mh*.63,mw*.17,mh*.28,2,'#ffe9a8');['#e5263c','#2f7fe0','#1fb455','#ff8a1f'].forEach((q,j)=>rr(x+3*u+j*mw*.038,my+mh*.74,mw*.026,mh*.15,1,q))}
+ c.fillStyle='#55606d';c.fillRect(0,o.y+o.h*.44,W,o.h*.56);
+ /* kawasan pam */
+ c.fillStyle='#c9d1d8';c.fillRect(0,zone.y,W,zone.h);c.strokeStyle='#b4bec7';c.lineWidth=1.500;for(let i=1;i<8;i++){c.beginPath();c.moveTo(W*i/8,zone.y);c.lineTo(W*i/8,zone.y+zone.h);c.stroke()}for(let i=1;i<8;i++){c.beginPath();c.moveTo(0,zone.y+zone.h*i/8);c.lineTo(W,zone.y+zone.h*i/8);c.stroke()}
+ G.p.forEach((p,j)=>{const r=pumpRect(j);rr(r.x+2,r.y+4*u,r.w,r.h,14*u,'#0003');rr(r.x,r.y,r.w,r.h,14*u,'#eef2f5');rr(r.x+r.w*.44,r.y+6*u,r.w*.52,r.h-12*u,10*u,'#66727f');c.setLineDash([7*u,7*u]);rr(r.x+r.w*.47,r.y+10*u,r.w*.46,r.h-20*u,7*u,null,'#ffffffaa',2);c.setLineDash([])});
+ /* jalan */
+ c.fillStyle='#3b444f';c.fillRect(0,road.y,W,road.h);c.fillStyle='#8b98a5';c.fillRect(0,road.y,W,4*u);
+ for(let i=0;i<slots();i++){const s=slotRect(i);if(i>=cap()){c.fillStyle='#e5263c38';c.fillRect(s.x,road.y+4*u,s.w,road.h)}if(i){c.strokeStyle=i===cap()?'#ff6b7a':'#ffffff55';c.lineWidth=i===cap()?3:2;c.setLineDash(i===cap()?[]:[9*u,9*u]);c.beginPath();c.moveTo(s.x,road.y+6*u);c.lineTo(s.x,H);c.stroke();c.setLineDash([])}}
+ c=main;bgc=b};
+const bar=(x,y,w,h,f,col,bk='#0004')=>{rr(x,y,w,h,h/2,bk);if(f>.02)rr(x,y,Math.max(h,w*clamp(f,0,1)),h,h/2,col)};
+const drawHud=()=>{const h=hud.h;c.fillStyle='#063f44';c.fillRect(0,0,W,h);c.fillStyle='#0a6e70';c.fillRect(0,h-4*u,W,4*u);const p=10*u;
+ T(`Hari ${G.day}/${DAYS}`,p,h*.2,h*.2,'#fff');const left=Math.max(0,Math.ceil(DAY-G.t)),mins=480+G.t*12,hh=Math.floor(mins/60),ap=hh>=12?'ptg':'pagi';
+ T(`${(hh+11)%12+1}:${String(Math.floor(mins%60/10)*10).padStart(2,'0')} ${ap}`,W*.32,h*.2,h*.17,'#bfe9e6','left',null,W*.24);T(left+'s',W*.57,h*.2,h*.2,left<=10?'#ff8f9b':'#ffc91f');
+ const fl=G.L.fuel+G.L.mart-G.L.stock;T('Baki tunai',p,h*.43,h*.115,'#bfe9e6');T(rm(G.cash),p,h*.61,h*.25,'#ffc91f','left',null,W*.42);T('Aliran hari ini',W*.5,h*.43,h*.115,'#bfe9e6');T((fl>=0?'+':'')+rm(fl),W*.5,h*.61,h*.22,fl>=0?'#6ff0a0':'#ff8f9b','left',null,W*.44);
+ T('Reputasi',p,h*.84,h*.115,'#bfe9e6');bar(W*.23,h*.785,W*.6,h*.11,G.rep/100,G.rep>50?'#2fd06b':G.rep>25?'#ff9a1f':'#ff3b52');T(Math.ceil(G.rep)+'%',W-p,h*.84,h*.13,'#fff','right');
+ for(const k of['mute','pause']){const b=btn[k];rr(b.x,b.y,b.w,b.h,11*u,'#0a6e70');const x=b.x+b.w/2,y=b.y+b.h/2,s=b.w*.2;c.fillStyle='#fff';if(k==='pause'){c.fillRect(x-s*.9,y-s,s*.6,s*2);c.fillRect(x+s*.3,y-s,s*.6,s*2)}else{c.beginPath();c.moveTo(x-s*1.2,y-s*.45);c.lineTo(x-s*.6,y-s*.45);c.lineTo(x,y-s);c.lineTo(x,y+s);c.lineTo(x-s*.6,y+s*.45);c.lineTo(x-s*1.2,y+s*.45);c.fill();c.strokeStyle='#fff';c.lineWidth=2.200;c.beginPath();if(mute){c.moveTo(x+s*.4,y-s*.5);c.lineTo(x+s*1.3,y+s*.5);c.moveTo(x+s*1.3,y-s*.5);c.lineTo(x+s*.4,y+s*.5)}else{c.arc(x,y,s*.8,-.8,.8);c.moveTo(x+s*1.35*Math.cos(-.8),y+s*1.35*Math.sin(-.8));c.arc(x,y,s*1.35,-.8,.8)}c.stroke()}}};
+const drawOps=()=>{const m=M(),k0=orderKey();KEYS.forEach(k=>{const b=btn[k],f=FUEL[k],v=G.tank[k]/m.cap,d=G.del.find(d=>d.k===k),low=v<.25;
+  if(pick===k)rr(b.x-3,b.y-2,b.w+6,b.h+4,8,null,'#fff',2);T(f.n,b.x+3,b.y+b.h/2,b.h*.6,'#fff');const x=b.x+b.w*.33,w=b.w*.67;rr(x,b.y+1,w,b.h-2,6,'#1b222b');if(d)rr(x,b.y+1,Math.max(8,w*clamp((G.tank[k]+d.l)/m.cap,0,1)),b.h-2,6,f.col+'55');if(v>.02)rr(x,b.y+1,Math.max(8,w*v),b.h-2,6,k==='dsl'?'#717c89':f.col);rr(x,b.y+1,w,b.h-2,6,null,low&&(calm||clock%.6<.3)?'#ff3b52':'#ffffff99',low?3:1.500);T(Math.round(G.tank[k])+'L',x+w-6*u,b.y+b.h/2,b.h*.58,'#fff','right','#1b222b')});
+ const b=btn.order,anyLow=KEYS.some(k=>G.tank[k]<m.cap*.25&&!G.del.some(d=>d.k===k)),on=anyLow&&(calm||clock%.7<.42);rr(b.x,b.y+4*u,b.w,b.h-2*u,12*u,on?'#8a0f1f':'#a97c00');rr(b.x,b.y,b.w,b.h-4*u,12*u,on?'#e5263c':anyLow?'#ff6b7a':'#ffc91f');const ink=anyLow?'#fff':'#10292c',cx=b.x+b.w/2;
+ T('ORDER TANKER',cx,b.y+b.h*.3,Math.min(b.h*.25,b.w*.115),ink,'center');if(k0){const o=orderInfo(k0);T(o.l<50?(G.tank[k0]>m.cap*.8?'Tangki masih penuh':'Tunai tak cukup'):`${FUEL[k0].n} ${o.l}L, ${rm(o.rm)}`,cx,b.y+b.h*.62,Math.min(b.h*.2,b.w*.085),ink,'center',null,b.w-10)}else T('Tanker dalam perjalanan',cx,b.y+b.h*.62,b.h*.17,ink,'center',null,b.w-10);
+ G.del.forEach(d=>{const x=lerp(-50*u,W*.5,Math.min(1,d.t/d.d)),y=ops.y+ops.h*.4,s=u*.8;rr(x-34*s,y-15*s,44*s,20*s,9*s,FUEL[d.k].col,'#fff',2);rr(x+12*s,y-12*s,17*s,17*s,4*s,'#e5263c');rr(x+20*s,y-9*s,7*s,7*s,2,'#bfe9ff');c.fillStyle='#15181c';for(const q of[-24,-8,20]){c.beginPath();c.arc(x+q*s,y+6*s,5*s,0,TAU);c.fill()}})};
+const drawPumps=()=>{const cur=drag?G.q[drag.i]:sel!==null?G.q[sel]:null;G.p.forEach((p,j)=>{const r=pumpRect(j),f=FUEL[p.k],lane=r.x+r.w*.7,cy=r.y+r.h*.47,cs=Math.min(r.w*.3,r.h*.36);
+  const good=okPump(cur,p);if(cur&&!good){c.globalAlpha=.45}
+  pumpArt(r.x+r.w*.22,r.y+r.h*.42,Math.min(r.h*.6,r.w*.55),p.k);c.globalAlpha=1;
+  const lb=Math.min(r.h*.15,20*u);rr(r.x+r.w*.03,r.y+r.h-lb*1.3,r.w*.39,lb*1.05,lb/2,f.col);T(f.n,r.x+r.w*.225,r.y+r.h-lb*.77,lb*.72,f.ink,'center');
+  if(p.st==='free'){const no=G.tank[p.k]<10;if(no)T('HABIS',lane,cy,r.h*.13,'#ff8f9b','center','#2b3138');else if(!cur){T('KOSONG',lane,cy,Math.min(r.h*.1,15*u),'#ffffffaa','center')}}
+  if(p.st==='fill'){const k=p.car;c.strokeStyle='#23282e';c.lineWidth=3.500*u;c.beginPath();c.moveTo(r.x+r.w*.36,r.y+r.h*.42);c.quadraticCurveTo(r.x+r.w*.5,r.y+r.h*.62,lane-cs*.45,cy+cs*.4);c.stroke();car(k,lane+Math.sin(clock*40)*.5,cy,cs);const bx=r.x+r.w*.46,bw=r.w*.48,bh=Math.max(13,r.h*.1),by=r.y+r.h-bh-9*u;bar(bx,by,bw,bh,p.a,p.k==='dsl'?'#aab5c0':f.col,'#1b222b');T(Math.round(p.a*k.l)+'L',bx+bw/2,by+bh/2,bh*.75,'#fff','center','#1b222b')}
+  if(p.st==='done'){car(p.car,lane,cy-r.h*.06,cs);const pul=calm?1:1+Math.sin(clock*9)*.03,bh=Math.max(38,r.h*.27),bw=(r.w-10*u)*pul,bx=r.x+(r.w-bw)/2,by=r.y+r.h-bh-5*u;rr(bx,by+4*u,bw,bh,11*u,'#0c7a35');rr(bx,by,bw,bh,11*u,'#1fb455','#fff',2.500);T('KUTIP '+rm(p.car.l*f.price),r.x+r.w/2,by+bh/2,Math.min(bh*.46,bw*.125),'#fff','center')}
+  if(p.st==='out'){const e=ease(p.a),sd=j%2?1:-1,tx=sd>0?W+60:-60;car(p.car,lerp(lane,tx,e),cy-r.h*.06*(1-e),cs,sd*Math.min(1,p.a*3)*Math.PI/2)}
+  if(good){rr(r.x,r.y,r.w,r.h,14*u,'#1fe07022');c.shadowColor='#1fe070';c.shadowBlur=calm?14:12+8*Math.sin(clock*8);rr(r.x+2,r.y+2,r.w-4,r.h-4,13*u,null,'#1fe070',5);c.shadowBlur=0;T('SINI',lane,cy,Math.min(r.h*.17,24*u),'#eafff2','center','#0c7a35')}})};
+const drawCarQ=(k,x,y,i,w)=>{const s=Math.min(w*.62,road.h*.27),hs=k.hs>0&&!calm?Math.sin(clock*60)*2:0;car(k,x+hs,y,s);
+ const r=Math.min(w*.25,road.h*.12),by=y-s*.9-r*2.2,f=k.pat/k.max;rr(x-r*1.4,by-r*1.5,r*2.8,r*3.1,r*.7,'#fff');c.fillStyle='#fff';c.beginPath();c.moveTo(x-r*.4,by+r*1.5);c.lineTo(x+r*.4,by+r*1.5);c.lineTo(x,by+r*2.05);c.fill();drop(x,by,r*.95,k.k);
+ bar(x-w*.38,y-s*.9-1,w*.76,Math.max(6,7*u),f,f>.55?'#2fd06b':f>.3?'#ffb31f':'#ff3b52','#0a0d10');
+ if(k.hs>0){T('HON!',x,by-r*1.9,13*u,'#ffe15a','center','#8a0f1f')}};
+const drawRoad=()=>{const y0=road.y+road.h*.74;let n=0;G.q.forEach((k,i)=>{if(!k)return;n++;const s=slotRect(i),x=s.x+s.w/2;if(sel===i&&!(drag&&drag.mv)){rr(s.x+2,road.y+6*u,s.w-4,road.h-8*u,9*u,'#1fe07033','#1fe070',3)}if(drag&&drag.mv&&drag.i===i)c.globalAlpha=.3;drawCarQ(k,x,lerp(H+60*u,y0,ease(k.in)),i,s.w);c.globalAlpha=1});
+ G.p.forEach((p,j)=>{if(p.st!=='in')return;const r=pumpRect(j),e=ease(p.a),s1=Math.min(slotRect(0).w*.62,road.h*.27),s2=Math.min(r.w*.3,r.h*.36);car(p.car,lerp(p.fx*W,r.x+r.w*.7,e),lerp(p.fy*H,r.y+r.h*.47,e),lerp(s1,s2,e),(r.x+r.w*.7-p.fx*W)/W*Math.sin(p.a*Math.PI)*.9)});
+ if(!n)T('Menunggu pelanggan',W/2,road.y+road.h*.55,15*u,'#ffffff99','center');
+ if(G.jam>0){const z=(calm?1:1+Math.sin(clock*12)*.06)*34*u;T('JEM!',W/2,road.y-z*.2,z,'#fff','center','#e5263c')}};
+const drawTitle=()=>{const g=c.createLinearGradient(0,0,0,H*.4);g.addColorStop(0,'#0a6e70');g.addColorStop(1,'#7fdcd2');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='#17898a';for(const[x,y,w]of[[0,.25,.16],[.18,.21,.13],[.34,.27,.2],[.6,.2,.14],[.78,.24,.22]])c.fillRect(W*x,H*y,W*w,H*.2);
+ c.fillStyle='#3b444f';c.fillRect(0,H*.36,W,H);c.fillStyle='#c9d1d8';c.fillRect(0,H*.36,W,H*.022);
+ rr(W*.05,H*.205,W*.9,H*.038,8,'#e5263c');c.fillStyle='#fff';c.fillRect(W*.05,H*.23,W*.9,H*.007);for(const x of[.1,.86]){c.fillStyle='#e9eef1';c.fillRect(W*x,H*.24,W*.04,H*.13)}
+ KEYS.forEach((k,i)=>pumpArt(W*(.27+i*.23),H*.31,Math.min(H*.12,W*.26),k));
+ const k=[['kereta','#e5263c'],['pikap','#2f7fe0'],['lori','#ff8a1f']];k.forEach(([a,q],i)=>car({kind:a,col:q},W*(.2+i*.3),H*.47+(calm?0:Math.sin(clock*2+i)*3),Math.min(W*.15,H*.072),0))};
+const frame=()=>{c.save();if(shake>0&&!calm)c.translate((Math.random()-.5)*shake*26*u,(Math.random()-.5)*shake*26*u);if(screen==='title'){drawTitle();c.restore();return}mkBg();c.drawImage(bgc,0,0,W,H);drawOps();drawPumps();drawRoad();drawHud();
+ if(rush()&&screen!=='title'){const a=calm?.5:.35+.3*Math.sin(clock*7),e=26*u;for(const[x,y,w,h,x2,y2]of[[0,hud.h,e,H,e,0],[W-e,hud.h,e,H,-e,0]]){const g=c.createLinearGradient(x2>0?0:W,0,x2>0?e:W-e,0);g.addColorStop(0,`rgba(255,30,55,${a})`);g.addColorStop(1,'rgba(255,30,55,0)');c.fillStyle=g;c.fillRect(x,y,w,h)}
+  const p=G.t-RUSH[0],k=Math.min(1,p*4),bh=30*u,y=ops.y+3*u;c.globalAlpha=k;rr(W*.14,y,W*.72,bh,bh/2,'#e5263c','#fff',2.500);T(`WAKTU PUNCAK! ${Math.ceil(RUSH[1]-G.t)}s`,W/2,y+bh/2+1,18*u,'#fff','center');c.globalAlpha=1}
+ for(const f of fx){const k=f.t/f.d;if(f.ty==='txt'){c.globalAlpha=1-k*k;T(f.s,clamp(f.x,60*u,W-60*u),f.y-k*46*u,21*u,f.col,'center','#10292c')}else{c.globalAlpha=1-k*k;c.save();c.translate(f.x,f.y);c.rotate(f.r+f.t*5);c.scale(1,Math.cos(f.t*11+f.r)*.6+.5);rr(-13*u,-7*u,26*u,14*u,2,'#39c46b','#0c7a35',1.500);T('RM',0,0,9*u,'#fff','center');c.restore()}c.globalAlpha=1}
+ const m=msgT>0?msg:hint();if(m&&screen==='play'){c.font=`900 ${14*u}px ${FONT}`;const w=Math.min(W-16,c.measureText(m).width+24*u),y=road.y-15*u-(G.jam>0?26*u:0);rr(W/2-w/2,y-13*u,w,26*u,13*u,'#10292ce8');T(m,W/2,y+1,14*u,'#fff','center',null,w-16*u)}
+ if(drag&&drag.mv&&G.q[drag.i])drawCarQ(G.q[drag.i],drag.x,drag.y-20*u,drag.i,slotRect(0).w*1.150);c.restore()};
+const hint=()=>{if(G.day>1||G.demo||G.t>45)return'';if(sel!==null||drag)return'Ketuk atau seret ke pam hijau';if(G.p.some(p=>p.st==='done')&&!G.up.auto)return'Ketuk KUTIP untuk ambil bayaran';if(G.q.some((k,i)=>k&&k.in>=1&&G.p.some(p=>okPump(k,p))))return'Ketuk kereta, kemudian ketuk pam yang sama jenis';return''};
+
+/* ================= SENTUHAN ================= */
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pumpAt=(x,y)=>G.p.findIndex((_,j)=>inR(pumpRect(j),x,y,3));
+cv.addEventListener('pointerdown',e=>{wake();if(screen!=='play'||drag)return;const[x,y]=pos(e);
+ if(inR(btn.pause,x,y,3))return pause();if(inR(btn.mute,x,y,3))return toggle();
+ if(inR(btn.order,x,y,4))return order();for(const k of KEYS)if(inR(btn[k],x,y,2)){pick=pick===k?null:k;return sfx.tap()}
+ if(y>=road.y-6){const i=[...Array(slots()).keys()].find(i=>{const s=slotRect(i);return x>=s.x&&x<s.x+s.w});if(i!==undefined&&G.q[i]){drag={i,id:e.pointerId,x,y,x0:x,y0:y,mv:false,was:sel===i};sel=i;try{cv.setPointerCapture(e.pointerId)}catch(_){}sfx.tap()}else sel=null;return}
+ const j=pumpAt(x,y);if(j>=0){if(G.p[j].st==='done')collect(j);else if(sel!==null)send(sel,j);else if(G.p[j].st==='free')say('Pilih kereta di bawah dahulu')}});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;[drag.x,drag.y]=pos(e);if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>12)drag.mv=true});
+const drop2=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(e.type==='pointercancel'||screen!=='play'){sel=null;return}if(d.mv){const j=pumpAt(d.x,d.y);if(j>=0)send(d.i,j);sel=null}else if(d.was)sel=null};
+cv.addEventListener('pointerup',drop2);cv.addEventListener('pointercancel',drop2);
+/* papan kekunci: 1-8 pilih kereta, Q W A S Z X pam, O order */
+addEventListener('keydown',e=>{if(screen!=='play'||e.repeat||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase(),j='qwaszx'.indexOf(k);if(/^[1-8]$/.test(k)){const i=+k-1;sel=G.q[i]?i:null}else if(j>=0&&G.p[j]){wake();G.p[j].st==='done'?collect(j):sel!==null&&send(sel,j)}else if(k==='o')order();else if(k==='p'||k==='escape')pause()});
+const toggle=()=>{mute=!mute;if(master)master.gain.value=mute?0:1;store()};
+
+/* ================= SKRIN ================= */
+const ov=(cls,h)=>{const o=$('ov');o.className=cls;o.innerHTML=h;o.hidden=false};
+const showTitle=()=>{screen='title';let old=null;try{const s=JSON.parse(localStorage.getItem('stesen-minyak-rush'));old=s&&s.G}catch(e){}const card=(k,cls,sub,cost)=>`<button class="card ${cls}" data-a="${k}"><b>${MODE[k].n}</b><small>${sub}</small><span><em style="font-style:normal">Modal ${rm(MODE[k].cash)}</em><em style="font-style:normal">Untung RM${MODE[k].mg.toFixed(2)}/liter</em></span><small>${cost}${best[k]?`<br>Terbaik: ${rm(best[k])}`:''}</small></button>`;
+ ov('ti',`<h1>Stesen Minyak Rush</h1>${old?`<button class="big" data-a="cont">Sambung ${MODE[old.mode].n}, hari ${old.phase==='report'?old.day+1:old.day}</button>`:'<p style="text-align:center">Bertahan 7 hari tanpa muflis. Pilih cara berniaga:</p>'}${card('codo','','Company Owned, Dealer Operated',`Kos harian ${rm(MODE.codo.ops)}. Selamat dan konsisten.`)}${card('dodo','d','Dealer Owned, Dealer Operated',`Kos harian ${rm(MODE.dodo.ops)}, pelanggan lebih ramai. Risiko tinggi, untung besar.`)}`)};
+const showPause=()=>ov('mid',`<h2>Jeda</h2><button class="big" data-a="resume">SAMBUNG</button><button class="ln" data-a="mute">Bunyi: ${mute?'tutup':'buka'}</button><button class="ln" data-a="title">Keluar ke skrin utama</button>`);
+const ledger=()=>{const L=G.L,r=(n,v)=>`<div><dt>${n}</dt><dd class="${v<0?'neg':'pos'}">${v<0?'':'+'}${rm(v)}</dd></div>`;return`<dl>${r('Jualan minyak',L.fuel)}${r('Jualan mart',L.mart)}${r('Gaji dan elektrik',-L.ops)}${r('Restock tanker',-L.stock)}<div class="net"><dt>${L.net<0?'Rugi':'Untung'} bersih</dt><dd class="${L.net<0?'neg':'pos'}">${L.net<0?'':'+'}${rm(L.net)}</dd></div></dl>`};
+const showReport=()=>ov('',`<h2>Penyata aliran tunai, hari ${G.day}</h2>${ledger()}<div class="row"><span>${G.L.cars} dilayan, ${G.L.lost} pergi</span><span>Baki tunai ${rm(G.cash)}</span></div><div class="up">${Object.entries(UPS).map(([k,x])=>{const l=G.up[k],full=l>=x.max,p=x.c[l];return`<button class="${k==='isle'?'w':''}" data-u="${k}" ${full||G.cash<p?'disabled':''}><b>${x.n}${k==='isle'?` (${4+l}/6 pam)`:x.max>1?` ${l}/${x.max}`:''}</b>${x.t?`<small>${x.t}</small>`:''}<em>${full?'Dah penuh':rm(p)}</em></button>`}).join('')}</div><button class="big" data-a="next">MULA HARI ${G.day+1}</button>`);
+const showOver=why=>{const m=M(),stock=KEYS.reduce((a,k)=>a+G.tank[k]*(FUEL[k].price-m.mg),0),t={win:G.sum>=0?'Tahniah, tauke!':'Bertahan, tapi rugi',broke:'Muflis!',rep:'Reputasi jatuh 0%'}[why],s={win:`Stesen ${m.n} kamu bertahan 7 hari.`,broke:'Tunai tak cukup untuk bayar gaji dan elektrik.',rep:'Terlalu ramai pelanggan marah. Stesen terpaksa ditutup.'}[why];
+ ov('mid',`<h2 style="font-size:clamp(30px,5.4vh,46px);color:var(--yel)">${t}</h2><p>${s}</p>${why==='rep'?'':ledger()}<dl><div><dt>Baki tunai akhir</dt><dd>${rm(G.cash)}</dd></div><div><dt>Nilai stok dalam tangki</dt><dd>${rm(stock)}</dd></div><div><dt>Aliran tunai terkumpul</dt><dd>${rm(G.sum+(why==='rep'?G.L.fuel+G.L.mart-G.L.stock:0))}</dd></div><div><dt>Kereta dilayan</dt><dd>${G.served}</dd></div><div><dt>Reputasi</dt><dd>${Math.ceil(G.rep)}%</dd></div></dl><button class="big" data-a="${G.mode}">MAIN SEMULA</button><button class="ln" data-a="title">Tukar mod</button>`)};
+const pause=()=>{if(screen!=='play')return;screen='pause';drag=null;store();showPause()};
+const play=()=>{screen='play';G.phase='play';last=0;$('ov').hidden=true;store()};
+$('ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;wake();sfx.tap();const{a,u:k}=b.dataset;
+ if(k){const x=UPS[k],l=G.up[k];if(l<x.max&&G.cash>=x.c[l]){G.cash-=x.c[l];G.up[k]++;sfx.cash();store();showReport()}return}
+ if(MODE[a]){newGame(a);play()}else if(a==='next'){G.day++;newDay();play()}else if(a==='resume')play();else if(a==='mute'){toggle();showPause()}
+ else if(a==='title'){store();demo();showTitle()}
+ else if(a==='cont'){try{G=JSON.parse(localStorage.getItem('stesen-minyak-rush')).G;sel=drag=null;fx=[]}catch(_){return}if(G.phase==='report'){screen='report';showReport()}else{screen='pause';showPause()}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend()}else if(ac)ac.resume()});
+/* pemandangan di belakang skrin utama */
+const demo=()=>{newGame('codo');G.demo=true;G.q[0]={id:0,k:'r95',kind:'kereta',l:30,col:'#e5263c',pat:20,max:25,in:1,honk:9}};
+
+/* ================= GELUNG UTAMA ================= */
+const loop=t=>{const dt=last?Math.min(.1,(t-last)/1000):0;last=t;clock+=dt;if(screen==='play'){step(dt);music()}shake=Math.max(0,shake-dt);if(screen!=='pause')for(const f of fx){f.t+=dt;if(f.ty==='note'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=430*u*dt}}fx=fx.filter(f=>f.t<f.d);if(W)frame();requestAnimationFrame(loop)};
+const boot=d=>{try{const s=JSON.parse(localStorage.getItem('stesen-minyak-rush'));if(s){best=s.best||{};mute=!!s.mute}}catch(e){}
+ if(d&&d.G&&!d.G.demo&&d.screen!=='title'){G=d.G;fit();if(G.over){screen='over';showOver(G.over)}else if(d.screen==='report'){screen='report';showReport()}else{screen='pause';showPause()}}else{demo();fit();showTitle()}
+ const ro=new ResizeObserver(fit);ro.observe(cv);requestAnimationFrame(loop)};
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({G,screen}));if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
