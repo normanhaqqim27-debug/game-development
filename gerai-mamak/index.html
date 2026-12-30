@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Gerai mamak</title>
+<meta name="claude:search" content="Permainan masak dan hidang untuk telefon dalam Bahasa Melayu. Pemain mengurus gerai mamak: ketuk dapur untuk masak roti canai, teh tarik, nasi lemak dan lain-lain, letak atas dulang, hidang sebelum pelanggan marah, kemudian naik taraf gerai. Pemandangan senja berwarna, watak kartun. Cooking game, restaurant time-management game, like Diner Dash or Cooking Fever.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{--ink:#3a1430;--red:#e0313f;--yel:#ffd23e;--teal:#13948f;--deep:#0b6467;--cream:#fff6e2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#0b6467;color:var(--ink);color-scheme:light;font:700 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button *{pointer-events:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+h1,h2,b.big,.go,.sum b{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
+#app{position:relative;height:100%;max-width:500px;margin:auto;display:flex;flex-direction:column;background:var(--teal);overflow:hidden}
+#hud{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--red);color:#fff;z-index:3}
+#hud>div{flex:1}
+#hud p{margin:0;gap:4px;display:flex;justify-content:space-between;font-size:14px;white-space:nowrap}
+.bar{height:9px;border-radius:9px;background:#0004;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:9px;transform-origin:0 0}
+.ic{width:44px;height:44px;border-radius:12px;background:#0003;display:grid;place-items:center;flex:none}
+.ic svg{width:24px;height:24px;fill:#fff}
+#scene{position:relative;flex:1 1 0;min-height:170px;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#seats{position:absolute;inset:34px 4px 0;display:flex;gap:2px}
+.seat{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.seat .in{display:contents}
+.bub{background:var(--cream);border-radius:14px;padding:4px 5px 6px;position:relative;box-shadow:0 3px 0 #0003;max-width:100%;flex:none;animation:pop .25s}
+.bub::after{content:"";position:absolute;left:calc(50% - 7px);bottom:-8px;border:7px solid transparent;border-top-color:var(--cream);border-bottom:0;margin-bottom:1px}
+.bub div{display:flex;justify-content:center}
+.bub div svg{width:min(34px,8vw);height:34px;flex:0 1 auto}
+.bub .ok{opacity:.22}
+.bub .bar{height:8px;background:#0002;margin:2px 2px 0}
+.man{flex:0 1 168px;min-height:80px;width:100%;margin-top:7px;margin-bottom:22px;animation:in .35s}
+.seat.sad .man{animation:shake .3s infinite}
+.seat.gone{opacity:0;transform:translateY(40px);transition:.45s .15s}
+#counter{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#f3f7f7,#b9c9cb);border-top:4px solid #fff;border-bottom:4px solid #7f979a}
+.fl{position:absolute;z-index:5;font:400 24px "Lilita One",sans-serif;color:var(--yel);text-shadow:2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 3px 0 var(--ink),0 -2px 0 var(--ink);transform:translateX(-50%);animation:up 1.1s forwards;pointer-events:none;white-space:nowrap}
+#hint{position:absolute;top:4px;left:8px;right:8px;text-align:center;z-index:2;font-size:15px}
+#hint span{background:var(--ink);color:#fff;border-radius:20px;padding:3px 12px;display:inline-block}
+#hint span:empty{display:none}
+#tray{display:flex;gap:6px;padding:7px 10px;background:#8a3a24;align-items:center;justify-content:center;box-shadow:inset 0 4px 0 #a94e31;z-index:1}
+#tray button{flex:0 1 56px;height:48px;border-radius:12px;background:#6a2817;display:grid;place-items:center}
+#tray button svg{width:42px;height:42px}
+#kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background-color:var(--teal);background-image:linear-gradient(#0002 2px,transparent 2px),linear-gradient(90deg,#0002 2px,transparent 2px);background-size:26px 26px}
+.st{height:clamp(88px,15.5vh,122px);border-radius:16px;background:linear-gradient(#e9f1f1,#bccdcf);box-shadow:0 4px 0 #0a5557;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 3px 4px}
+.st:active{transform:translateY(3px);box-shadow:0 1px 0 #0a5557}
+.st.lock{background:#0b6467;color:#cdeeea;justify-content:center;box-shadow:none}
+.st>span{font-size:14px;line-height:1.15;text-align:center}
+.sl{display:flex;gap:3px;flex:1;align-items:center;justify-content:center;width:100%}
+.pan{--c:#5b6b70;width:min(62px,9.4vh);flex:0 1 auto;aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(var(--c) calc(var(--p,0)*1turn),#8fa3a7 0)}
+.pan>div{background:#39464b;border-radius:50%;width:100%;height:100%;display:grid;place-items:center}
+.pan svg{width:86%;height:86%;opacity:.35}
+.pan.k{--c:#ff8a1f}.pan.k svg{opacity:.75}
+.pan.r{--c:#2fbf4a}.pan.r svg{opacity:1;animation:hop .5s infinite alternate}
+.pan.w{--c:var(--red)}
+.pan.b{--c:#222}.pan.b svg{opacity:1;filter:brightness(.18)}
+.tip{animation:glow .7s infinite alternate}
+.seat.tip{border-radius:16px}
+#ov{position:absolute;inset:0;z-index:10;overflow-y:auto;display:flex;flex-direction:column;padding:16px}
+#ov[hidden]{display:none}
+#ov.title{justify-content:space-between;align-items:center;background:linear-gradient(#0b646700 48%,#0b6467 66%);text-align:center}
+#ov.panel{background:var(--deep);color:#fff}
+#ov.dim{background:#3a1430d9;color:#fff;justify-content:center;align-items:center;text-align:center;gap:14px}
+.sign{margin-top:8vh;background:var(--red);color:#fff;border:5px solid var(--yel);border-radius:18px;padding:14px 26px 16px;box-shadow:0 8px 0 #7d1430}
+.sign h1{margin:0;font-size:50px;line-height:1}
+.sign p{margin:6px 0 0}
+h2{margin:0;font-size:34px;line-height:1.05}
+.go{background:var(--yel);color:var(--ink);font-size:25px;min-height:60px;width:100%;max-width:360px;border-radius:18px;box-shadow:0 6px 0 #c4830d;padding:6px 20px;flex:none}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c4830d}
+.lnk{min-height:44px;padding:0 14px;text-decoration:underline;color:#fff}
+.foot{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff}
+.foot p{margin:0;max-width:34ch}
+.sum{display:flex;gap:8px;margin:12px 0 14px}
+.sum div{flex:1;font-size:14px;color:#cdeeea}
+.sum b{display:block;font-size:28px;color:#fff;line-height:1.1}
+.sum div:first-child b{color:var(--yel)}
+#ups{display:grid;gap:7px;margin:8px 0 14px}
+.up{display:flex;align-items:center;gap:10px;text-align:left;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 8px 8px 12px;min-height:58px;width:100%}
+.up div{flex:1;line-height:1.2}.up small{display:block;font-size:14px;color:#6b4460}
+.up em{font-style:normal;background:var(--yel);border-radius:10px;padding:8px 10px;white-space:nowrap}
+.up:disabled{background:#cfe0dc;cursor:default}.up:disabled em{background:#0001}
+.bank{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+.end{margin-top:auto;display:flex;justify-content:center;padding-bottom:8px}
+@keyframes pop{from{transform:scale(.4)}}
+@keyframes in{from{transform:translateY(60px)}}
+@keyframes up{60%{opacity:1}to{transform:translate(-50%,-64px);opacity:0}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes hop{to{transform:translateY(-4px) scale(1.08)}}
+@keyframes glow{from{box-shadow:0 0 0 2px #ffd23e}to{box-shadow:0 0 0 6px #ffd23e}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.fl{animation:up 1.1s steps(1) forwards!important}.tip{box-shadow:0 0 0 5px #ffd23e}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div><p><span id="day"></span><span id="clock"></span></p><div class="bar"><i id="tbar"></i></div></div>
+    <div><p><span id="earn"></span><span id="goal"></span></p><div class="bar"><i id="gbar"></i></div></div>
+    <button class="ic" id="pause" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+  </div>
+  <div id="scene"><svg id="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div id="hint" aria-live="polite"><span></span></div><div id="counter"></div><div id="seats"></div></div>
+  <div id="tray" aria-label="Dulang"></div>
+  <div id="kit"></div>
+  <div id="ov"></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- Menu: masa masak (saat), harga (RM), hari dibuka ---------- */
+const FOOD={
+ teh:{n:'Teh tarik',c:3,rm:2,d:1,burn:0,g:'<path d="M12 12h20l-2 29H14z" fill="#c8743a"/><path d="M12 12h20l-.8 11H12.800z" fill="#dc8f51"/><path d="M32 18h5q4 0 4 5v4q0 6-7 6h-3" fill="none" stroke="#e9f4f6" stroke-width="3"/><path d="M14 16l1.500 22" stroke="#f3c79c" stroke-width="2.500"/><ellipse cx="22" cy="12" rx="11" ry="5" fill="#fff0d8"/><circle cx="17" cy="8" r="3.500" fill="#fff0d8"/><circle cx="25" cy="7" r="4" fill="#fff"/>'},
+ roti:{n:'Roti canai',c:4,rm:3,d:1,burn:8,g:'<ellipse cx="24" cy="28" rx="22" ry="15" fill="#fff"/><ellipse cx="24" cy="26" rx="18" ry="12" fill="#c97a26"/><ellipse cx="24" cy="23" rx="18" ry="12" fill="#f3b954"/><path d="M12 20q10-8 22 0M10 25q14-9 28 0M17 31q8-5 15-1" fill="none" stroke="#c97a26" stroke-width="2.500" stroke-linecap="round"/><circle cx="18" cy="24" r="2" fill="#a85c18"/><circle cx="29" cy="20" r="2.300" fill="#a85c18"/>'},
+ nasi:{n:'Nasi lemak',c:5,rm:5,d:2,burn:9,g:'<path d="M3 30Q8 10 26 8q16 2 19 18-6 16-23 16Q8 42 3 30z" fill="#2f9a4a"/><path d="M6 31Q24 22 43 24" stroke="#1f7436" stroke-width="2" fill="none"/><path d="M11 29q1-15 13-15t13 15q-13 6-26 0z" fill="#fff"/><path d="M11 29q13 6 26 0l-1-4q-12 5-24 0z" fill="#dfe6ea"/><ellipse cx="24" cy="17" rx="7" ry="4.500" fill="#d02a23"/><ellipse cx="34" cy="32" rx="7" ry="5" fill="#fff"/><circle cx="34" cy="32" r="3" fill="#ffb81f"/><circle cx="14" cy="34" r="3" fill="#7ccf57"/><circle cx="20" cy="36" r="3" fill="#7ccf57"/>'},
+ mee:{n:'Mee goreng',c:6,rm:7,d:3,burn:8,g:'<ellipse cx="24" cy="30" rx="22" ry="14" fill="#2f7fd1"/><ellipse cx="24" cy="28" rx="18" ry="11" fill="#fff"/><path d="M9 27q3-16 15-16t15 16q-15 9-30 0z" fill="#e2701c"/><path d="M12 25q6-10 12-3t12 2M14 19q8-6 11 2t10-2M13 29q9-6 13 0t10-2" fill="none" stroke="#ffb04a" stroke-width="2.600" stroke-linecap="round"/><path d="M17 15l5 3M30 27l5 2" stroke="#3fa845" stroke-width="3" stroke-linecap="round"/><path d="M27 12q7 0 6 6" fill="none" stroke="#e33d3d" stroke-width="3.500" stroke-linecap="round"/>'},
+ satay:{n:'Satay',c:7,rm:9,d:5,burn:7,g:'<ellipse cx="24" cy="30" rx="22" ry="13" fill="#38a052"/>'+[0,1,2].map(i=>`<g transform="translate(${i*8-8} ${i*5-4}) rotate(-28 24 24)"><path d="M4 24h42" stroke="#e8c88e" stroke-width="2.500"/><rect x="8" y="20" width="9" height="8" rx="3" fill="#a3471a"/><rect x="18" y="20" width="9" height="8" rx="3" fill="#c25d22"/><rect x="28" y="20" width="9" height="8" rx="3" fill="#a3471a"/></g>`).join('')},
+ cendol:{n:'Cendol',c:4,rm:8,d:7,burn:0,g:'<path d="M5 21h38q-1 21-19 21T5 21z" fill="#35a7d6"/><path d="M5 21h38l-1 6H6z" fill="#7fd0ee"/><path d="M8 21q3-15 16-16 13 1 16 16z" fill="#fff"/><path d="M15 20q-1-6 5-9M22 21q-3-6 2-10M29 21q2-5-2-9M35 20q0-5-4-8" fill="none" stroke="#3fb54a" stroke-width="3" stroke-linecap="round"/><path d="M16 9q8-7 15 0-3 4-5 1-4 5-10-1z" fill="#8a4a1e"/><circle cx="24" cy="18" r="2.500" fill="#8e2036"/>'}
+};
+const KEYS=Object.keys(FOOD),svg=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${FOOD[k].g}</svg>`;
+const UPS=[
+ {k:'cook',n:'Api lebih kuat',t:'Masak 15% lebih laju',max:4,c:30},
+ {k:'slot',n:'Kuali tambahan',t:'Satu lagi ruang di setiap dapur',max:2,c:70},
+ {k:'fan',n:'Kipas angin',t:'Pelanggan lebih sabar',max:4,c:25},
+ {k:'tray',n:'Dulang besar',t:'Muat satu lagi hidangan',max:2,c:20},
+ {k:'seat',n:'Meja tambahan',t:'Tempat untuk pelanggan keempat',max:1,c:90},
+ {k:'lamp',n:'Lampu lip-lap',t:'Tip lebih banyak',max:3,c:35}];
+const cost=u=>Math.round(u.c*1.4*1.9**lv(u.k)/5)*5,lv=k=>S.up[k]||0;
+
+/* ---------- Keadaan permainan (JSON biasa) ---------- */
+const NEW=()=>({day:1,money:0,best:0,up:{},mute:false});
+let S=NEW(),G=null,phase='title',last=0,uid=1;
+const save=()=>{try{localStorage.setItem('gerai-mamak',JSON.stringify(S))}catch(e){}};
+const target=d=>Math.round((d<9?12+d*25:237+(d-9)*8)/5)*5;
+
+/* ---------- Bunyi ---------- */
+let ac=null;
+const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}};
+const tone=(f,at=0,len=.12,type='triangle',v=.12,to=f)=>{if(!ac||S.mute)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)};
+const sfx={tap:()=>tone(330,0,.06),ready:()=>{tone(880);tone(1175,.08)},pick:()=>tone(520,0,.08,'triangle',.12,700),coin:()=>{tone(988,0,.08,'square',.05);tone(1319,.08,.25,'square',.05)},no:()=>tone(170,0,.15,'square',.05,120),burn:()=>tone(260,0,.4,'sawtooth',.05,70),angry:()=>{tone(300,0,.18,'sawtooth',.06,200);tone(220,.18,.3,'sawtooth',.06,110)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25)),tea:()=>tone(600,0,.12,'sine',.1,300)};
+const TUNE=[0,4,7,9,7,4,2,4,0,4,7,12,9,7,4,2];let beat=0,bt=0;
+const music=dt=>{bt+=dt;if(bt<.24)return;bt=0;const n=TUNE[beat%16]+(beat%64>31?5:0);if(beat%4!==3)tone(262*2**(n/12),0,.2,'triangle',.022);if(beat%4===0)tone(65.4*2**((beat%64>31?5:0)/12),0,.3,'triangle',.06);beat++};
+
+/* ---------- Lukisan ---------- */
+const WIN=(x,y,w,h)=>{let s='';for(let i=0;i<w;i++)for(let j=0;j<h;j++)if((i*7+j*5+x)%3)s+=`<rect x="${x+i*9}" y="${y+j*13}" width="5" height="7"/>`;return s};
+const drawBg=()=>{$('bg').innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7b2a7d"/><stop offset=".55" stop-color="#f0596a"/><stop offset="1" stop-color="#ffb35c"/></linearGradient><linearGradient id="tw" x1="0" x2="1"><stop stop-color="#ffc2a0"/><stop offset="1" stop-color="#b8487a"/></linearGradient></defs>
+<path d="M-200-300h800v800h-800z" fill="url(#sk)"/><circle cx="300" cy="190" r="46" fill="#ffe08a"/>
+<g fill="#ff9a86" opacity=".7"><ellipse cx="90" cy="110" rx="70" ry="10"/><ellipse cx="130" cy="98" rx="46" ry="11"/><ellipse cx="330" cy="140" rx="60" ry="8"/></g>
+<g fill="#c94a79"><path d="M-200 400V250h70v-30h50v50h40v-60h44v40h36v150zM230 400V240h40v-20h30v50h40v-70h46v60h40v-30h174v170z"/></g>
+<g fill="url(#tw)">${[128,182].map(x=>`<path d="M${x} 400V200l5-10v-26l5-8v-20l5-8 2-34 2 34 5 8v20l5 8v26l5 10v200z"/>`).join('')}<path d="M160 236h24v7h-24z"/></g>
+<path d="M-200 400V310h90v-24h64v30h60v-40h50v34h70v-20h64v30h50v-44h60v40h60v-26h64v24h168v86z" fill="#7c2a62"/><g fill="#ffd97a">${WIN(-34,300,5,3)+WIN(24,286,4,4)+WIN(146,300,5,3)+WIN(258,286,5,4)+WIN(382,300,4,3)}</g>
+<path d="M-200 366h800v40h-800z" fill="#4b1a48"/>
+${[-60,440].map(x=>`<path d="M${x} 400q8-90 0-150" stroke="#4b1a48" stroke-width="9" fill="none"/>`).join('')}
+${lv('fan')?'<g transform="translate(200 150)"><path d="M-2-300h4V0h-4z" fill="#4b1a48"/><g fill="#e9f1f1"><ellipse cx="-30" rx="30" ry="6"/><ellipse cx="30" rx="30" ry="6"/></g><circle r="8" fill="#e0313f"/></g>':''}
+${lv('lamp')?`<path d="M-200 70Q-100 120 0 70T200 70 400 70 600 70" fill="none" stroke="#4b1a48" stroke-width="2"/>`+[...Array(17)].map((_,i)=>{const x=i*25;return`<circle cx="${x}" cy="${70+(Math.floor(x/200)%2?-1:1)*25*Math.sin(x%200/200*Math.PI)}" r="6" fill="${['#ffd23e','#5fe0d2','#fff','#ff7b9c'][i%4]}"/>`}).join(''):''}`};
+const SKIN=['#f2c39a','#d99a6c','#b87446','#8a5230'],SHIRT=['#2f7fd1','#ffd23e','#19a48e','#fff','#e0313f','#7a4bc4'];
+const man=(c,m)=>{const s=SKIN[c.sk],t=SHIRT[c.sh],h='#2b1626';
+ const hat=[`<path d="M27 50Q22 16 50 15t23 35q-4-14-12-19-14 6-26 1-6 6-8 18z" fill="${h}"/>`,
+ `<path d="M29 40q1-13 21-13t21 13q-20-5-42 0z" fill="${h}"/><path d="M29 34l3-18q18-6 36 0l3 18q-21-6-42 0z" fill="#fff"/><path d="M29 34l1-6q20-6 40 0l1 6q-21-6-42 0z" fill="#d5dfe6"/>`,
+ '',
+ `<path d="M24 46q-1-31 26-31t26 31q-26-10-52 0z" fill="#19a48e"/><path d="M24 46q26-10 52 0l1 5q-27-9-54 0z" fill="#0c6d62"/><path d="M36 22q6-5 14-5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+ `<path d="M26 60Q18 15 50 14t24 46l-5 8q3-22-7-34-14 8-27 5-7 10-4 29z" fill="${h}"/><circle cx="50" cy="12" r="9" fill="${h}"/>`,
+ `<path d="M31 32q-4 6-4 14h4zM69 32q4 6 4 14h-4z" fill="#a9a2a8"/><path d="M36 25q14-8 28 0-14-3-28 0z" fill="#a9a2a8"/>`][c.h];
+ const hood=c.h===2,hc=['#7a4bc4','#e0577f','#2f7fd1','#fff3d6','#ff9640','#0c8a7c'][c.sh];
+ const face=m>1?'<path d="M41 57q9 10 18 0z" fill="#7d1430"/>':m>0?'<path d="M43 59h14" stroke="#3a1430" stroke-width="3" stroke-linecap="round"/>':'<path d="M42 62q8-8 16 0" fill="none" stroke="#3a1430" stroke-width="3" stroke-linecap="round"/><path d="M36 39l9 4M64 39l-9 4" stroke="#3a1430" stroke-width="3" stroke-linecap="round"/>';
+ return `<svg class="man" viewBox="0 0 100 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M10 134Q9 84 38 80h24q29 4 28 54z" fill="${t}"/><path d="M62 80q29 4 28 54H72q4-34-10-54z" fill="#3a1430" opacity=".18"/><path d="M41 66h18v14q-9 11-18 0z" fill="${s}"/><path d="M41 70q9 8 18 0v5q-9 8-18 0z" fill="#3a1430" opacity=".2"/>${hood?`<path d="M20 108Q18 12 50 12t30 96q-30 14-60 0z" fill="${hc}"/><path d="M62 16q22 14 18 92-6 3-14 5 8-50-4-97z" fill="#3a1430" opacity=".15"/>`:`<circle cx="28" cy="49" r="5" fill="${s}"/><circle cx="72" cy="49" r="5" fill="${s}"/>`}<ellipse cx="50" cy="47" rx="22" ry="25" fill="${m>0?s:'#e2664e'}"/>${hat}<circle cx="42" cy="47" r="3.400" fill="#3a1430"/><circle cx="58" cy="47" r="3.400" fill="#3a1430"/>${c.h===5?'<path d="M39 56q11-7 22 0-11 1-22 0z" fill="#a9a2a8"/>':''}${face}</svg>`};
+
+/* ---------- Logik ---------- */
+const nSeat=()=>3+lv('seat'),nTray=()=>4+lv('tray'),nSlot=()=>1+lv('slot'),open=()=>KEYS.filter(k=>FOOD[k].d<=S.day),cookT=k=>FOOD[k].c*.85**lv('cook');
+const startDay=()=>{G={t:70,earn:0,served:0,lost:0,combo:0,next:.4,seats:Array(nSeat()).fill(null),st:Object.fromEntries(open().map(k=>[k,Array(nSlot()).fill(null)])),tray:[]};phase='play';build();drawBg();$('ov').hidden=true;last=0};
+const spawn=()=>{const free=G.seats.map((c,i)=>c?-1:i).filter(i=>i>=0);if(!free.length)return false;
+ const o=open(),max=S.day<2?2:3,n=1+rnd(Math.min(max,1+Math.ceil(S.day/2)));
+ const order=Array.from({length:n},()=>({k:o[rnd(o.length)],ok:false}));
+ const newest=o[o.length-1];if(FOOD[newest].d===S.day&&S.day>1&&Math.random()<.4)order[0].k=newest;
+ const p=(17+n*5+order.reduce((a,x)=>a+FOOD[x.k].c,0)*.5)*Math.max(.68,1-S.day*.022)*(1+.15*lv('fan'));
+ G.seats[free[rnd(free.length)]]={id:uid++,sk:rnd(4),sh:rnd(6),h:rnd(6),order,p,max:p,gone:0};return true};
+const float=(i,txt)=>{const e=document.createElement('div');e.className='fl';e.textContent=txt;e.style.left=(i+.5)/G.seats.length*100+'%';e.style.bottom='38%';$('scene').append(e);setTimeout(()=>e.remove(),1100)};
+const tapStation=k=>{if(phase!=='play'||!G.st[k])return;const a=G.st[k],f=FOOD[k],ct=cookT(k);
+ let i=a.findIndex(x=>x&&x.b);if(i>=0){a[i]=null;sfx.no();return}
+ i=a.findIndex(x=>x&&x.t>=ct);
+ if(i>=0){if(G.tray.length>=nTray()){sfx.no();say('Dulang penuh. Hidang dulu, atau ketuk makanan di dulang untuk buang.');return}a[i]=null;G.tray.push(k);sfx.pick();drawTray();return}
+ i=a.indexOf(null);if(i>=0){a[i]={t:0};sfx.tap();return}
+ if(k==='teh'){const x=a.reduce((p,q)=>q.t>p.t?q:p);x.t=Math.min(ct,x.t+.45);sfx.tea();if(x.t>=ct)sfx.ready()}};
+const tapSeat=i=>{if(phase!=='play')return;const c=G.seats[i];if(!c||c.gone)return;let hit=0;
+ c.order.forEach(o=>{const j=o.ok?-1:G.tray.indexOf(o.k);if(j>=0){G.tray.splice(j,1);o.ok=true;hit++}});
+ if(!hit){sfx.no();return}
+ drawTray();
+ if(c.order.every(o=>o.ok)){const v=c.order.reduce((a,o)=>a+FOOD[o.k].rm,0),tip=Math.round(v*.4*c.p/c.max*(1+.35*lv('lamp'))),bonus=Math.min(5,G.combo);G.combo++;G.served++;G.earn+=v+tip+bonus;c.gone=.7;c.happy=true;sfx.coin();float(i,'+RM'+(v+tip+bonus))}
+ else{c.p=Math.min(c.max,c.p+3);sfx.pick()}};
+let msg='',msgT=0;const say=t=>{msg=t;msgT=2.5};
+const tick=dt=>{
+ G.t=Math.max(0,G.t-dt);msgT-=dt;music(dt);
+ if(G.t>0){G.next-=dt;if(G.next<=0||G.seats.every(c=>!c))G.next=spawn()?Math.max(2.6,6.6-S.day*.35)*(.8+Math.random()*.4):.5}
+ for(const k in G.st){const ct=cookT(k),b=FOOD[k].burn;G.st[k].forEach(x=>{if(!x||x.b)return;const was=x.t;x.t+=dt;if(was<ct&&x.t>=ct)sfx.ready();if(b&&x.t>ct+b){x.b=true;sfx.burn();say(FOOD[k].n+' hangus. Ketuk untuk buang.')}})}
+ G.seats.forEach((c,i)=>{if(!c)return;if(c.gone){c.gone-=dt;if(c.gone<=0)G.seats[i]=null;return}c.p-=dt;if(c.p<=0){c.p=0;c.gone=.7;G.lost++;G.combo=0;sfx.angry();float(i,'Lambat!')}});
+ if(G.t<=0&&G.seats.every(c=>!c))endDay()};
+const endDay=()=>{phase='end';const goal=target(S.day),win=G.earn>=goal;S.money+=G.earn;S.best=Math.max(S.best,G.earn);G.win=win;G.dayN=S.day;G.goal=goal;if(win){S.day++;sfx.win()}else sfx.angry();save();showEnd()};
+
+/* ---------- Paparan ---------- */
+let seatKey=[];
+const build=()=>{seatKey=[];document.querySelectorAll('.fl').forEach(e=>e.remove());
+ $('seats').innerHTML=G.seats.map((_,i)=>`<button class="seat" data-i="${i}" aria-label="Meja ${i+1}"></button>`).join('');
+ $('kit').innerHTML=KEYS.map(k=>G.st[k]?`<button class="st" data-k="${k}"><div class="sl">${G.st[k].map(()=>`<div class="pan"><div>${svg(k)}</div></div>`).join('')}</div><span>${FOOD[k].n}</span></button>`:`<button class="st lock" disabled><span>${FOOD[k].n}<br>Hari ${FOOD[k].d}</span></button>`).join('');
+ drawTray();paint()};
+const drawTray=()=>{$('tray').innerHTML=Array.from({length:nTray()},(_,i)=>{const k=G&&G.tray[i];return`<button data-t="${i}" ${k?`aria-label="Buang ${FOOD[k].n}"`:'disabled aria-label="Ruang kosong"'}>${k?svg(k):''}</button>`}).join('')};
+const guide=()=>{ /* tunjuk ajar hari pertama */
+ if(S.day>1||phase!=='play')return{t:''};
+ const cs=G.seats.map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.gone).sort((a,b)=>a.c.p-b.c.p);
+ for(const{c,i}of cs)if(c.order.some(o=>!o.ok&&G.tray.includes(o.k)))return{seat:i,t:'Ketuk pelanggan untuk hidang'};
+ for(const{c}of cs)for(const o of c.order)if(!o.ok){const a=G.st[o.k],ct=cookT(o.k);if(a.some(x=>x&&(x.b||x.t>=ct)))return{st:o.k,t:`${FOOD[o.k].n} dah siap. Ketuk untuk angkat`};if(a.includes(null))return{st:o.k,t:`Ketuk ${FOOD[o.k].n} untuk mula masak`}}
+ return{t:cs.some(x=>x.c.order.some(o=>!o.ok&&o.k==='teh'))?'Ketuk teh tarik laju-laju supaya cepat siap':''}};
+const paint=()=>{
+ const goal=phase==='end'?G.goal:target(S.day);
+ $('day').textContent='Hari '+(phase==='end'?G.dayN:S.day);$('clock').textContent=G.t>0?Math.ceil(G.t)+' saat':'Tutup';$('tbar').style.width=G.t/70*100+'%';
+ $('earn').textContent='RM'+G.earn;$('goal').textContent='daripada '+goal;$('gbar').style.width=clamp(G.earn/goal*100,0,100)+'%';
+ const h=guide(),ht=msgT>0?msg:h.t||(G.combo>1?`${G.combo} pelanggan berturut-turut, bonus RM${Math.min(5,G.combo)}`:''),hs=$('hint').firstElementChild;if(hs.textContent!==ht)hs.textContent=ht;
+ [...$('seats').children].forEach((e,i)=>{const c=G.seats[i],f=c?c.p/c.max:0,m=!c?0:c.happy||f>.55?2:f>.25?1:0,key=c?[c.id,m,c.order.map(o=>+o.ok).join('')].join():'';
+  if(seatKey[i]!==key){const fresh=!c||!seatKey[i]||!seatKey[i].startsWith(c.id+',');seatKey[i]=key;
+   e.innerHTML=c?`<div class="bub"><div>${c.order.map(o=>svg(o.k).replace('<svg',`<svg class="${o.ok?'ok':''}"`)).join('')}</div><div class="bar"><i></i></div></div>${man(c,m)}`:'';
+   if(!fresh)e.querySelectorAll('.bub,.man').forEach(x=>x.style.animation=m?'none':'');
+   e.setAttribute('aria-label',c?'Hidang: '+c.order.filter(o=>!o.ok).map(o=>FOOD[o.k].n).join(', '):'Meja kosong')}
+  e.className='seat'+(c&&c.gone?' gone':c&&!m?' sad':'')+(h.seat===i?' tip':'');
+  if(c){const b=e.querySelector('.bar i');b.style.width=f*100+'%';b.style.background=f>.55?'#2fbf4a':f>.25?'#ff9a1f':'#e0313f'}});
+ document.querySelectorAll('.st[data-k]').forEach(e=>{const k=e.dataset.k,ct=cookT(k),b=FOOD[k].burn;e.classList.toggle('tip',h.st===k);
+  e.querySelectorAll('.pan').forEach((p,i)=>{const x=G.st[k][i],r=x&&x.t>=ct,left=r&&b?1-(x.t-ct)/b:1;p.className='pan'+(!x?'':x.b?' b':r?left<.45?' r w':' r':' k');p.style.setProperty('--p',!x?0:x.b?1:r?clamp(left,0,1):x.t/ct)})})};
+const ov=(cls,html)=>{const o=$('ov');o.className=cls;o.innerHTML=html;o.hidden=false;o.scrollTop=0};
+const showTitle=()=>ov('title',`<div class="sign"><h1>Gerai<br>mamak</h1><p>Masak cepat, hidang panas</p></div><div class="foot"><p>Ketuk dapur untuk masak, angkat ke dulang, kemudian ketuk pelanggan untuk hidang.</p><button class="go" data-a="start">${S.day>1?'Sambung hari '+S.day:'Buka gerai'}</button><button class="lnk" data-a="${S.day>1||S.money?'reset':'mute'}">${S.day>1||S.money?'Mula semula dari awal':'Bunyi: '+(S.mute?'tutup':'buka')}</button></div>`);
+const showPause=()=>ov('dim',`<h2>Rehat sekejap</h2><button class="go" data-a="resume">Sambung</button><button class="lnk" data-a="mute">Bunyi: ${S.mute?'tutup':'buka'}</button><button class="lnk" data-a="quit">Ulang hari ini</button>`);
+const showEnd=()=>{const nw=KEYS.find(k=>FOOD[k].d===S.day&&G.win),sc=$('ov').className==='panel'?$('ov').scrollTop:0;
+ ov('panel',`<h2>${G.win?`Hari ${G.dayN} berjaya`:'Belum cukup sasaran'}</h2><div class="sum"><div><b>RM${G.earn}</b>sasaran RM${G.goal}</div><div><b>${G.served}</b>dilayan</div><div><b>${G.lost}</b>pergi marah</div></div>${nw?`<div class="up" style="background:var(--red);color:#fff"><svg width="46" height="46" viewBox="0 0 48 48">${FOOD[nw].g}</svg><div>Menu baru: ${FOOD[nw].n}<small style="color:#fff">RM${FOOD[nw].rm} sehidang</small></div></div><br>`:''}<div class="bank"><span>Naik taraf gerai</span><span>Tabung: RM${S.money}</span></div><div id="ups">${UPS.map((u,i)=>{const l=lv(u.k),full=l>=u.max;return`<button class="up" data-u="${i}" ${full||S.money<cost(u)?'disabled':''}><div>${u.n}<small>${u.t} (${l}/${u.max})</small></div><em>${full?'Penuh':'RM'+cost(u)}</em></button>`}).join('')}</div><div class="end"><button class="go" data-a="start">${G.win?'Buka hari '+S.day:'Cuba lagi hari '+S.day}</button></div>`);$('ov').scrollTop=sc};
+const pause=()=>{if(phase!=='play')return;phase='pause';save();showPause()};
+const act={start:startDay,resume(){phase='play';last=0;$('ov').hidden=true},quit:startDay,
+ mute(){S.mute=!S.mute;save();phase==='pause'?showPause():showTitle()},
+ reset(){ov('dim','<h2>Padam semua kemajuan?</h2><p>Duit, hari dan naik taraf akan hilang.</p><button class="go" data-a="back">Jangan padam</button><button class="lnk" data-a="wipe">Ya, mula semula</button>')},
+ back:showTitle,wipe(){S={...NEW(),mute:S.mute};save();demo();showTitle()}};
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;wake();const d=b.dataset;
+ if(d.k)tapStation(d.k);else if(d.i)tapSeat(+d.i);else if(d.t){if(phase==='play'){G.tray.splice(+d.t,1);drawTray();sfx.no()}}
+ else if(d.u){const u=UPS[d.u],c=cost(u);if(S.money>=c&&lv(u.k)<u.max){S.money-=c;S.up[u.k]=lv(u.k)+1;save();sfx.coin();showEnd()}}
+ else if(d.a)act[d.a]();else if(b.id==='pause')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const loop=t=>{const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(phase==='play'){tick(dt);paint()}requestAnimationFrame(loop)};
+/* pemandangan di belakang skrin tajuk */
+const demo=()=>{const show=(id,sk,sh,h,ks)=>({id,sk,sh,h,order:ks.map(k=>({k,ok:false})),p:20,max:20,gone:0});
+ G={t:70,earn:0,served:0,lost:0,combo:0,next:9,seats:[show('a',1,1,1,['roti']),show('b',0,0,2,['teh','roti']),show('c',2,4,3,['teh'])],st:Object.fromEntries(open().map(k=>[k,Array(nSlot()).fill(null)])),tray:[]};phase='title';drawBg();build()};
+const boot=d=>{d=d||{};try{const s=JSON.parse(localStorage.getItem('gerai-mamak'));if(s&&s.day)S={...NEW(),...s}}catch(e){}
+ if(d.S)S=d.S;
+ if(d.G&&d.phase!=='title'){G=d.G;uid=d.uid||1e4;phase=d.phase==='end'?'end':'pause';drawBg();build();phase==='end'?showEnd():showPause()}
+ else{demo();showTitle()}
+ requestAnimationFrame(loop)};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S,G,phase,uid}));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
