@@ -210,7 +210,8 @@ const store=()=>{try{localStorage.setItem('stesen-minyak-3d',JSON.stringify({G:!
 const mkPumps=n=>LOC[G.loc].p.slice(0,n).map(k=>({k,st:'free',a:0,car:null}));
 /* ================= MARKAH DAN KOD CABARAN =================
    Markah kawan tak lalu pelayan: keputusan dimampatkan jadi kod 20 huruf yang dihantar sendiri. */
-const LINK='https://claude.ai/artifact/LsazxvMrTTukpuX7RNiAjg',AB=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',LK=Object.keys(LOC);
+/* di laman sendiri, mesej kongsi guna alamat laman itu */
+const OWN=!window.claude&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname),LINK=OWN?location.origin+location.pathname:'https://claude.ai/artifact/LsazxvMrTTukpuX7RNiAjg',AB=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',LK=Object.keys(LOC);
 const cleanName=t=>[...String(t||'').toUpperCase()].filter(a=>AB.includes(a)).join('').replace(/ +/g,' ').trim().slice(0,10)||'KAWAN';
 const isInt=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m;
 const okEntry=e=>!!e&&typeof e.n==='string'&&cleanName(e.n)===e.n&&isInt(e.s,21)&&isInt(e.p,1048575)&&isInt(e.d,255)&&!!MODE[e.m]&&(e.e===0||e.e===1)&&!!LOC[e.l];
@@ -688,6 +689,7 @@ const showOver=why=>{if(G.daily!==undefined)return showDailyEnd();const m=M(),st
 /* papan kawan: rekod sendiri dan kod yang dimasukkan */
 let dl=null,cur=null,blobUrl='',blobData=null,backTo='title';
 if(window.claude&&window.claude.use)Promise.resolve(window.claude.use('downloads')).then(d=>{dl=d;const b=$('sv');if(b&&d){b.hidden=false;$('sh').textContent=''}}).catch(()=>{});
+if(OWN)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}};
 const status=t=>{const e=$('sh');if(e)e.textContent=t};
 const goBack=()=>{if(backTo==='over'&&G.over)showOver(G.over);else showTitle()};
 const showBoard=(t='')=>{const hr=tab==='hari',td=dayNum(),me=hr?(dmine&&dmine.k===td?dmine:null):mine,pts=e=>hr?e.p:score(e),L=hr?[...(me?[{...me,me:1}]:[]),...dboard.filter(e=>e.k===td)].sort((a,b)=>b.p-a.p):ranking(),tb=(v,n)=>`<button data-t="${v}" aria-pressed="${tab===v}">${n}</button>`;ov('ti dk bdv',`<h2>Papan kawan</h2><div class="seg">${tb('rekod','Rekod 7 hari')}${tb('hari','Cabaran hari ini')}</div><ol class="bd">${L.length?L.map((e,i)=>`<li class="${e.me?'me':''}"><strong>${i+1}</strong><span><b>${esc(e.n)}${e.me?' (saya)':''}</b><small>${hr?`${e.s}/3 bintang`:`${e.s}/21 bintang, ${LOC[e.l].n}, ${e.e?'Santai':'Biasa'}`}</small></span><strong>${num(pts(e))}</strong>${e.me?'<span></span>':`<button data-x="${esc(hr?packD(e):pack(e))}" aria-label="Buang ${esc(e.n)}">×</button>`}</li>`).join(''):`<li style="display:block;padding:12px 14px">${hr?'Belum ada markah hari ini. Cuba cabaran, atau tampal kod kawan di bawah.':'Belum ada markah. Habiskan satu permainan, atau tampal kod kawan di bawah.'}</li>`}</ol><form class="cd" id="cf"><input id="kd" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Tampal kod atau mesej kawan" aria-label="Kod cabaran kawan"><button>Tambah</button></form><p class="st" id="sh" role="status">${esc(t)}</p>${me?'<button class="big" data-a="sharemine">KONGSI MARKAH SAYA</button>':''}<button class="ln" data-a="back">Kembali</button>`);
