@@ -6,15 +6,17 @@ import { getStore } from '@netlify/blobs'
 
 export const ATAS = 50
 export const HAD = { h: 8000, m: 6500 } // lebih tinggi daripada yang mungkin dicapai dalam satu syif
-export const stor = () => getStore('papan-juara')
+// 'strong': tanpa ini senarai boleh ketinggalan hingga seminit, dan padam terlepas skor yang baru dihantar
+export const stor = () => getStore({ name: 'papan-juara', consistency: 'strong' })
 export const tanda = id => createHash('sha256').update('isi-penuh:' + id).digest('hex').slice(0, 12)
 // sama seperti dayNum() dalam game; pemain di zon masa lain boleh beza sehari
 export const hariSah = k => Number.isInteger(k) && Math.abs(k - (Math.floor(Date.now() / 864e5) - 20454)) <= 1
 export const awalan = (b, k) => (b === 'h' ? `h/${String(k).padStart(4, '0')}/` : 'm/')
 export const kunci = (b, k, e) => `${awalan(b, k)}${String(e.p).padStart(5, '0')}~${e.n.replace(/ /g, '_')}~${e.s}~${e.t}`
 
-/* Untuk sembunyikan skor yang tak sesuai: masukkan tandanya (medan "t" dalam /api/papan) dan muat naik semula */
-const SEKAT = new Set([])
+/* Untuk buang skor yang tak sesuai: masukkan tandanya (medan "t" dalam /api/papan) dan muat naik semula.
+   Skor itu terus tersembunyi, dan dipadam bila ada hantaran berikutnya. Dua yang ini skor ujian. */
+export const SEKAT = new Set(['1a9c339f9465', 'f13c5f29de3a'])
 
 export async function baca(b, k) {
   const { blobs } = await stor().list({ prefix: awalan(b, k) })

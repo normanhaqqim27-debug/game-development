@@ -1,5 +1,5 @@
 /* POST /api/hantar {b,k,n,p,s,id} : hantar skor. {id,padam:1,k} : pemain padam skornya sendiri. */
-import { stor, tanda, baca, papan, hariSah, kunci, awalan, namaSah, json, HAD } from '../lib/papan.mjs'
+import { stor, tanda, baca, papan, hariSah, kunci, awalan, namaSah, json, HAD, SEKAT } from '../lib/papan.mjs'
 
 export default async req => {
   if (!/^application\/json/.test(req.headers.get('content-type') || '')) return json({ ralat: 'bentuk' }, 415)
@@ -26,7 +26,7 @@ export default async req => {
     const e = lama[0] && lama[0].p > p ? { p: lama[0].p, s: lama[0].s, n, t } : { p, s, n, t }
     const key = kunci(b, k, e)
     if (!lama.some(x => x.key === key)) await S.set(key, '1')
-    await buang(lama.filter(x => x.key !== key))
+    await buang(semua.filter(x => SEKAT.has(x.t) || (x.t === t && x.key !== key)))
     if (b === 'h' && !semua.length) { // skor pertama hari ini: kemas papan hari-hari lama
       const { blobs } = await S.list({ prefix: 'h/' })
       await buang(blobs.filter(x => x.key < awalan('h', k - 2)).slice(0, 200))
