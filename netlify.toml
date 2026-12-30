@@ -1,3 +1,7 @@
 [build]
   command = "sh isi-penuh-bang/bina-laman.sh"
   publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
