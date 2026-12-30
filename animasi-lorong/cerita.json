@@ -1,0 +1,14 @@
+{
+  "durasi": 15, "fps": 30,
+  "dialog": [
+    { "siapa": "Mia", "mula": 1.0, "fail": "aset/1.mp3", "baris": ["Oyen, betul ke", "ini jalannya?"],
+      "kata": [["oyen",0.08,0.92],["betul",1.12,1.6],["ke",1.68,1.84],["ini",1.96,2.08],["jalannya",2.16,2.8]] },
+    { "siapa": "Oyen", "mula": 4.15, "fail": "aset/2.mp3", "baris": ["Ikut je bau satay.", "Aku tak pernah silap."],
+      "kata": [["ikut",0.08,0.56],["je",0.64,0.72],["bau",0.84,0.96],["satay",1.12,1.55],["aku",1.84,2.16],["tak",2.24,2.4],["pernah",2.48,2.96],["silap",3.0,3.38]] },
+    { "siapa": "Mia", "mula": 7.95, "fail": "aset/3.mp3", "baris": ["Semalam kau bawa aku", "ke tong sampah."],
+      "kata": [["semalam",0.1,0.72],["kau",0.8,0.96],["bawa",1.0,1.2],["aku",1.28,1.52],["ke",1.56,1.6],["tong",1.68,1.84],["sampah",2.04,2.6]] },
+    { "siapa": "Oyen", "mula": 11.2, "fail": "aset/4.mp3", "baris": ["Itu pun sedap, kan?"],
+      "kata": [["itu",0.08,0.4],["pun",0.48,0.64],["sedap",0.72,1.28],["kan",1.44,1.75]] }
+  ],
+  "tandaMenyala": 13.15
+}

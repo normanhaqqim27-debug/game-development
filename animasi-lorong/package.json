@@ -1,0 +1,7 @@
+{
+  "name": "animasi-lorong",
+  "private": true,
+  "type": "module",
+  "scripts": { "bina": "python3 audio.py && node render.mjs" },
+  "dependencies": { "three": "0.188.0" }
+}
