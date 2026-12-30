@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Geliga naga</title>
+<meta name="claude:search" content="Permainan RPG pengembaraan berasaskan cerita untuk telefon dalam Bahasa Melayu. Pemain mencari geliga naga yang hilang, meneroka kampung, hutan, gua dan tasik, berbual, membuat pilihan dan berlawan ikut giliran tanpa had masa. Tiga penamat berbeza. Ilustrasi alam Melayu lama dengan panel songket merah. Story RPG, visual novel, turn-based text adventure.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Mulish:wght@600;800&display=swap">
+<style>
+:root{--ma:#6d1238;--dk:#480a25;--em:#f4c95d;--tl:#0f8f8c;--w:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--dk);color:var(--w);color-scheme:dark;font:600 17px/1.45 Mulish,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,.nm{font-family:Philosopher,Georgia,serif;font-weight:700;margin:0;line-height:1.05}
+#app{position:relative;height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+#sc{position:relative;flex:1 1 0;min-height:34%;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sp>*{position:absolute;transform:translateX(-50%)}
+#sp svg{display:block;width:100%;height:100%;overflow:visible}
+#sp .dim{filter:brightness(.68)}
+#app.off #hud{display:none}
+#sp button span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:var(--ma);border:2px solid var(--em);border-radius:20px;padding:1px 10px;font-size:14px;font-weight:800;white-space:nowrap}
+.hit{animation:hit .35s}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;padding:8px 10px;align-items:center;z-index:3}
+#hud .hp{flex:1;background:#480a25cc;border-radius:14px;padding:5px 12px 8px;font-size:14px;font-weight:800;line-height:1.3}
+#hud button{height:44px;border-radius:14px;background:#480a25cc;padding:0 16px;font-weight:800;font-size:15px}
+.bar{height:8px;border-radius:8px;background:#0006;overflow:hidden}.bar i{display:block;height:100%;background:#ff5d73;border-radius:8px;transition:width .3s}
+#foe{position:absolute;top:62px;left:18%;right:18%;text-align:center;z-index:2;background:#480a25cc;border-radius:14px;padding:4px 12px 9px;font-weight:800;font-size:15px}
+#foe[hidden]{display:none}
+#pn{flex:0 0 auto;min-height:47%;max-height:66%;background:var(--ma);position:relative;display:flex;flex-direction:column;padding:26px 18px calc(12px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+#pn::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:conic-gradient(from 135deg at 50% 0,var(--em) 90deg,#0000 0) 0 0/14px 7px repeat-x,linear-gradient(var(--em),var(--em)) 0 10px/100% 2px no-repeat}
+.nm{font-size:23px;color:var(--em);margin-bottom:4px}
+#tx{margin:0 0 12px;white-space:pre-line}
+#tx.na{font-style:italic}
+#ac{margin-top:auto;display:grid;gap:8px}
+#ac.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ac button,.big{min-height:50px;border-radius:14px;background:var(--tl);box-shadow:0 4px 0 #085655;padding:7px 14px;font-weight:800;line-height:1.2;text-align:center}
+#ac button:active{transform:translateY(3px);box-shadow:0 1px 0 #085655}
+#ac button small{display:block;font-size:13px;font-weight:600}
+#ac button:disabled{background:var(--dk);box-shadow:none;opacity:.75;cursor:default}
+#ac .nx{background:var(--em);color:#3a0a1f;box-shadow:0 4px 0 #a97c1a}
+#ov{position:absolute;inset:0;z-index:9;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px}
+#ov[hidden]{display:none}
+#ov.ti{justify-content:space-between;background:linear-gradient(#480a2500 45%,#480a25 74%)}
+#ov.ti h1{font-size:58px;margin-top:9vh;text-shadow:0 4px 0 #480a25,0 0 22px #480a25}
+#ov.me{background:var(--dk);gap:12px;text-align:left;align-items:stretch}
+#ov h2{font-size:32px}
+#ov p{margin:0}
+#ov .col{width:100%;max-width:380px;display:grid;gap:10px;margin:0 auto}
+.big{width:100%}.big.g{background:var(--em);color:#3a0a1f;box-shadow:0 4px 0 #a97c1a}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.ln{min-height:44px;text-decoration:underline}
+#ov dl{margin:0;display:grid;gap:8px}#ov dl div{background:var(--ma);border-radius:14px;padding:10px 14px}#ov dt{color:var(--em);font-weight:800}#ov dd{margin:0}
+@keyframes hit{25%{margin-left:-9px}60%{margin-left:9px}}
+@keyframes dr{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+#fog g{animation:dr 9s infinite alternate ease-in-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="sc"><svg id="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="sp"></div><svg id="fog" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div id="hud"><div class="hp"><span id="hpt"></span><div class="bar"><i id="hpb"></i></div></div><button id="bag">Beg</button></div>
+  <div id="foe" hidden><span id="fn"></span><div class="bar"><i id="fb"></i></div></div></div>
+ <div id="pn" aria-live="polite"><div class="nm" id="nm"></div><p id="tx"></p><div id="ac"></div></div>
+ <div id="ov" hidden></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const NEW=h=>({hero:h||'Melur',n:'mula',i:0,hp:30,max:30,atk:6,def:0,ubat:1,f:{},b:null,end:null});
+let S=NEW(),ends={},mute=false,screen='title';
+const save=()=>{try{localStorage.setItem('geliga-naga',JSON.stringify({S,ends,mute}))}catch(e){}};
+const has=k=>!!S.f[k],set=(...k)=>k.forEach(x=>S.f[x]=1);
+const heal=()=>S.hp=S.max;
+
+/* ================= CERITA =================
+ t: [penutur, ayat] | c: [pilihan, ke mana, syarat] | to: terus ke | hub: tempat untuk diteroka | fight: lawan */
+const WHO={aku:()=>S.hero,nenek:'Nenek Kebayan',mat:'Pak Mat, tukang besi',siti:'Siti',kancil:'Sang Kancil',belang:'Pak Belang',dayang:'Dayang Suri',raja:()=>has('kenal')||has('tahu')?'Indera, Raja Kabus':'Raja Kabus',naga:'Naga Seri',pintu:'Pintu batu',comot:'Comot'};
+const N={
+mula:{bg:'kampung',t:[['','Sudah tiga hari sungai di Kampung Seri Embun kering. Setiap malam, kabus putih turun dari bukit, dan setiap pagi ia tidak mahu pergi.'],['aku','Perigi pun tinggal lumpur. Kalau begini, padi mati sebelum minggu depan.'],['','Dari hujung kampung, seorang nenek melambai dengan tongkatnya.']],to:'kg'},
+kg:{bg:'kampung',hub:1,g:()=>has('misi')?'Bersedia, kemudian masuk ke hutan.':'Cari tahu kenapa sungai kering.',s:[
+ {s:'nenek',x:17,h:50,l:'Nenek',go:()=>has('misi')?'nenek2':'nenek'},
+ {s:'mat',x:43,h:52,l:'Pak Mat',go:()=>has('senjata')?'mat2':'mat'},
+ {s:'siti',x:66,h:38,l:'Siti',go:()=>has('pulangcomot')?'siti3':has('comot')?'siti2':'siti'},
+ {s:'perigi',x:88,h:30,l:'Perigi',go:()=>has('perigi')?'perigi2':'perigi'}],
+ c:[['Masuk ke hutan','hutan0',()=>has('misi')]]},
+nenek:{bg:'kampung',cast:['nenek'],t:[['nenek','Kamu nampak bukit itu? Di baliknya ada Tasik Embun. Di dasarnya tidur Naga Seri, penjaga semua air kita.'],['nenek','Naga itu memegang geliga, sebiji batu yang bercahaya. Selagi geliga di tangannya, sungai mengalir.'],['aku','Dan sekarang?'],['nenek','Sekarang ada yang mengambilnya. Orang memanggilnya Raja Kabus. Lutut nenek tidak kuat untuk mendaki, tapi kaki kamu kuat.']],c:[['Saya akan pergi, nek','nenekA'],['Kenapa saya?','nenekB']]},
+nenekB:{bg:'kampung',cast:['nenek'],t:[['nenek','Sebab kamu satu-satunya yang datang bertanya. Yang lain hanya duduk mengeluh.'],['aku','...Baiklah. Itu susah nak dibantah.']],to:'nenekA'},
+nenekA:{bg:'kampung',cast:['nenek'],do:()=>{set('misi','nasi')},t:[['nenek','Ambil pelita ini. Kabus takut pada cahayanya. Dan ini nasi bungkus, sebab orang lapar selalu membuat keputusan yang buruk.'],['','Kamu mendapat Pelita dan Nasi bungkus.'],['nenek','Satu lagi pesan nenek. Bukan semua yang garang itu jahat. Tanya dulu, lawan kemudian.']],to:'kg'},
+nenek2:{bg:'kampung',cast:['nenek'],do:heal,t:[['nenek','Duduk, minum air halia dulu.'],['','Badan kamu segar semula.']],to:'kg'},
+mat:{bg:'kampung',cast:['mat'],t:[['mat','Nak masuk hutan dengan tangan kosong? Jangan buat Pak Mat risau.'],['mat','Pilih satu. Yang lagi satu Pak Mat simpan untuk diri sendiri.']],c:[['Parang: serangan lebih kuat','matP'],['Perisai kayu: kurang cedera','matS']]},
+matP:{bg:'kampung',cast:['mat'],do:()=>{set('senjata','parang');S.atk+=2},t:[['mat','Tajam, jadi jangan lari sambil memegangnya.'],['','Kamu mendapat Parang. Serangan bertambah 2.']],to:'kg'},
+matS:{bg:'kampung',cast:['mat'],do:()=>{set('senjata','perisai');S.def+=2},t:[['mat','Kayu cengal. Harimau gigit pun, giginya yang sakit.'],['','Kamu mendapat Perisai kayu. Setiap serangan musuh kurang 2.']],to:'kg'},
+mat2:{bg:'kampung',cast:['mat'],t:[['mat','Dulu ada penjaga di tasik itu. Datuk Pak Mat selalu cerita. Lama-lama tiada siapa ingat namanya lagi.']],to:'kg'},
+siti:{bg:'kampung',cast:['siti'],do:()=>set('cari'),t:[['siti','Kakak! Abang! Siapa-siapalah! Comot hilang!'],['aku','Comot?'],['siti','Kucing Siti. Warna oren, telinga koyak sebelah. Dia lari ke hutan bila kabus datang.'],['aku','Kalau jumpa, saya bawa dia balik.']],to:'kg'},
+siti2:{bg:'kampung',cast:['siti','comot'],do:()=>{set('pulangcomot');S.max+=6;heal()},t:[['siti','COMOT! Kamu kurus! Kamu busuk! Siti rindu!'],['comot','Meow.'],['siti','Ambil gelang ini. Arwah ibu kata ia menjaga orang yang baik hati.'],['','Kamu mendapat Gelang azimat. Nyawa penuh bertambah 6.']],to:'kg'},
+siti3:{bg:'kampung',cast:['siti','comot'],t:[['siti','Comot tidur sepanjang hari. Dia pengembara juga, macam kamu.']],to:'kg'},
+perigi:{bg:'kampung',cast:['perigi'],do:()=>{set('perigi');S.ubat++},t:[['','Perigi hampir kering. Di celah batu, ada sebotol ubat herba yang tersangkut.'],['','Kamu mendapat 1 Ubat.']],to:'kg'},
+perigi2:{bg:'kampung',cast:['perigi'],t:[['','Kamu menjenguk ke bawah. Bayang kamu menjenguk balik, nampak sama dahaga.']],to:'kg'},
+
+hutan0:{bg:'hutan',t:[['','Hutan senyap. Tiada cengkerik, tiada burung. Hanya kabus yang bergerak di celah pokok, seolah-olah sedang mencari sesuatu.']],to:'ht',do:()=>set('hutan')},
+ht:{bg:'hutan',fog:1,hub:1,g:()=>has('kancil')?'Seberangi jambatan di hujung hutan.':'Ada suara meminta tolong dari semak.',s:[
+ {s:'kancil',x:20,h:30,l:'Suara dari semak',go:'kancil',if:()=>!has('kancil')},
+ {s:'kabus',x:50,h:42,l:'Kabus liar',go:'kabus',if:()=>!has('kabus')},
+ {s:'comot',x:50,h:20,l:'Bunyi mengiau',go:'comot',if:()=>has('kabus')&&!has('comot')},
+ {s:'belang',x:80,h:40,l:'Harimau',go:'belang',if:()=>!has('lepas')}],
+ c:[['Balik ke kampung','kg'],['Seberang ke gua','gua0',()=>has('lepas')]]},
+kancil:{bg:'hutan',fog:1,cast:['kancil'],t:[['kancil','Hei! Kamu yang pegang pelita! Aku tersangkut dalam jerat. Memalukan betul untuk haiwan sebijak aku.']],c:[['Lepaskan dia','kancilA'],['Kalau saya lepaskan, apa saya dapat?','kancilB']]},
+kancilB:{bg:'hutan',fog:1,cast:['kancil'],t:[['kancil','Amboi, pandai berniaga! Baik. Lepaskan aku, dan aku ikut kamu. Otak aku lebih berharga daripada emas.']],to:'kancilA'},
+kancilA:{bg:'hutan',fog:1,cast:['kancil'],do:()=>set('kancil'),t:[['','Kamu memotong tali jerat. Sang Kancil meregangkan kaki, kemudian berlagak seolah-olah tiada apa berlaku.'],['kancil','Aku nampak Raja Kabus lalu tiga malam lepas. Pelik. Dia menangis.'],['aku','Menangis?'],['kancil','Aku pun hairan. Jom, aku tunjuk jalan.'],['','Sang Kancil menyertai kamu. Dalam pertarungan, dia boleh memperdaya musuh.']],to:'ht'},
+kabus:{bg:'hutan',fog:1,cast:['kabus'],t:[['','Segumpal kabus membentuk mulut dan menghembus ke arah kamu. Pelita di tangan kamu berkelip.']],c:[['Lawan','kabusF'],['Undur dulu','ht']]},
+kabusF:{bg:'hutan',fog:1,fight:'kabus',win:'kabusW'},
+kabusW:{bg:'hutan',do:()=>{set('kabus');S.ubat++},t:[['','Kabus itu pecah menjadi embun. Dari celah akar kedengaran bunyi mengiau.'],['','Kamu menjumpai 1 Ubat di atas tanah.']],to:'ht'},
+comot:{bg:'hutan',cast:['comot'],do:()=>set('comot'),t:[['','Seekor kucing oren dengan telinga koyak sebelah merenung kamu dengan marah.'],['aku','Comot, ya? Siti cari kamu.'],['comot','Meow.'],['','Comot memanjat masuk ke dalam beg kamu. Bawa dia balik kepada Siti di kampung.']],to:'ht'},
+belang:{bg:'hutan',fog:1,cast:['belang'],t:[['','Seekor harimau tua duduk betul-betul di tengah jambatan.'],['belang','Tiada siapa lalu. Aku sakit, aku lapar, dan aku tiada mood.'],['','Kamu perasan kaki depannya bengkak terkena duri.']],c:[['Rawat kakinya (guna 1 ubat)','belangU',()=>S.ubat>0],['Beri nasi bungkus','belangN',()=>has('nasi')],['Lawan dia','belangF'],['Biar Kancil bercakap','belangK',()=>has('kancil')],['Undur dulu','ht']]},
+belangU:{bg:'hutan',cast:['belang'],do:()=>{S.ubat--;set('lepas','sahabat')},t:[['','Kamu menarik duri itu perlahan-lahan dan menyapu ubat. Pak Belang mengerang, tapi tidak menggigit.'],['belang','Seratus tahun aku di sini. Kamu orang pertama yang bertanya di mana sakitnya, bukan di mana gigi aku.'],['belang','Lalulah. Kalau kamu perlukan aku, mengaumlah.'],['','Pak Belang menjadi sahabat kamu.']],to:'ht'},
+belangN:{bg:'hutan',cast:['belang'],do:()=>{delete S.f.nasi;set('lepas','sahabat')},t:[['belang','...Ini sambal?'],['aku','Nenek yang masak.'],['belang','Pedas. Aku suka. Cakap pada nenek kamu, jambatan ini terbuka untuk keluarganya.'],['','Pak Belang menjadi sahabat kamu.']],to:'ht'},
+belangK:{bg:'hutan',cast:['kancil','belang'],do:()=>set('lepas'),t:[['kancil','Pak Belang! Tadi aku nampak harimau lain di hulu. Dia kata dia lebih kacak.'],['belang','APA?'],['','Pak Belang terhincut-hincut lari ke hulu. Jambatan kosong.'],['kancil','Jangan pandang aku begitu. Dia akan jumpa bayang sendiri dalam air. Memang kacak pun.']],to:'ht'},
+belangF:{bg:'hutan',fog:1,fight:'belang',win:'belangW'},
+belangW:{bg:'hutan',cast:['belang'],do:()=>set('lepas'),t:[['belang','Cukup... cukup. Kaki aku sakit. Lalulah kalau kamu nak sangat.'],['','Dia mengheret kakinya ke tepi. Kamu menang, tetapi rasanya tidak seperti menang.']],to:'ht'},
+
+gua0:{bg:'gua',do:heal,t:[['','Di sebalik jambatan, sebuah gua bernafas perlahan. Kristal di dindingnya bersinar biru, cukup terang untuk berehat sebentar.'],['','Nyawa kamu pulih.']],to:'gu'},
+gu:{bg:'gua',hub:1,g:()=>has('pintu')?'Teruskan ke tasik apabila bersedia.':'Pintu batu menghalang jalan ke tasik.',s:[
+ {s:'pintu',x:80,h:62,l:'Pintu batu',go:'pintu',if:()=>!has('pintu')},
+ {s:'kelawar',x:26,h:34,b:30,l:'Kelawar batu',go:'kelawar',if:()=>!has('kelawar')},
+ {s:'peti',x:26,h:22,l:'Peti lama',go:'peti',if:()=>has('kelawar')&&!has('peti')},
+ {s:'dayang',x:54,h:56,l:'Gadis bunian',go:()=>has('dayang')?'dayang2':'dayang'}],
+ c:[['Balik ke hutan','ht'],['Naik ke tasik','tasik0',()=>has('pintu')]]},
+pintu:{bg:'gua',cast:['pintu'],t:[['pintu','Jawab teka-teki aku, atau tinggal di sini menemani aku. Sunyi juga jadi pintu.'],['pintu','Makin banyak kamu ambil daripadanya, makin besar ia jadi. Apakah ia?']],c:[['Lubang','pintuY'],['Hutang','pintuH'],['Lapar','pintuX'],['Fikir dulu','gu']]},
+pintuX:{bg:'gua',cast:['pintu'],t:[['pintu','Itu keadaan kamu sekarang, bukan jawapan. Cuba lagi.']],to:'pintu'},
+pintuH:{bg:'gua',cast:['pintu'],t:[['pintu','Hm. Hampir aku terima, sebab pengalaman peribadi. Tapi bukan. Cuba lagi.']],to:'pintu'},
+pintuY:{bg:'gua',cast:['pintu'],do:()=>set('pintu'),t:[['pintu','Betul. Lubang. Aku pun terpaksa jadi lubang sekarang, supaya kamu boleh lalu.'],['','Batu itu bergeser. Angin sejuk dari tasik masuk ke dalam gua.']],to:'gu'},
+kelawar:{bg:'gua',cast:['kelawar'],t:[['','Seekor kelawar sebesar perahu bergantung di atas sebuah peti. Kulitnya batu, matanya kabus.']],c:[['Lawan','kelawarF'],['Undur dulu','gu']]},
+kelawarF:{bg:'gua',fight:'kelawar',win:'kelawarW'},
+kelawarW:{bg:'gua',do:()=>set('kelawar'),t:[['','Kabus keluar dari matanya. Kelawar itu mengecil, terpinga-pinga, lalu terbang keluar gua.']],to:'gu'},
+peti:{bg:'gua',cast:['peti'],do:()=>{set('peti');S.ubat+=2;S.atk+=1},t:[['','Di dalam peti ada batu asah dan dua botol ubat. Di bawahnya, sekeping kain bersulam: "Untuk penjaga tasik, yang tidak pernah tidur."'],['','Kamu mendapat 2 Ubat. Serangan bertambah 1.']],to:'gu'},
+dayang:{bg:'gua',cast:['dayang'],do:()=>set('dayang','tahu'),t:[['dayang','Kamu boleh melihat aku? Jarang manusia pandang betul-betul.'],['dayang','Aku Dayang Suri, orang bunian. Kamu mencari Raja Kabus? Dulu namanya Indera. Dialah penjaga tasik.'],['aku','Penjaga? Kenapa penjaga mencuri geliga sendiri?'],['dayang','Dahulu orang kampung naik setiap tahun, membawa makanan dan lagu. Kemudian mereka berhenti. Seratus tahun dia menunggu bunyi tapak kaki.'],['dayang','Kesunyian yang terlalu lama menjadi kabus.']],c:[['Kami patut minta maaf kepadanya','dayangS'],['Dia tetap bersalah','dayangT']]},
+dayangT:{bg:'gua',cast:['dayang'],t:[['dayang','Benar. Kampung kamu dahaga kerana dia. Dua perkara boleh benar serentak.']],to:'dayangS'},
+dayangS:{bg:'gua',cast:['dayang'],do:()=>set('serunai'),t:[['dayang','Ini serunainya. Dia tinggalkan di sini pada hari dia berhenti menunggu. Mungkin dia masih ingat bunyinya.'],['','Kamu mendapat Serunai Indera.'],['dayang','Di tepi tasik ada batu bersurat. Bacalah sebelum kamu berdepan dengannya.']],to:'gu'},
+dayang2:{bg:'gua',cast:['dayang'],do:heal,t:[['dayang','Cahaya kristal ini baik untuk luka. Duduklah sebentar.'],['','Nyawa kamu pulih.']],to:'gu'},
+
+tasik0:{bg:'tasik',fog:1,do:heal,t:[['','Tasik Embun. Airnya hitam dan tidak berkocak. Di tengahnya, seekor naga tidur separuh tenggelam, dan di atasnya berdiri satu bayang yang tinggi.'],['','Kamu menarik nafas. Nyawa kamu pulih.']],to:'ts'},
+ts:{bg:'tasik',fog:1,hub:1,g:'Berdepan dengan Raja Kabus.',s:[
+ {s:'batu',x:18,h:34,l:'Batu bersurat',go:()=>has('kenal')?'batu2':'batu'},
+ {s:'naga',x:50,h:42,b:10,l:'Naga Seri',go:'naga'},
+ {s:'raja',x:82,h:62,l:'Raja Kabus',go:'raja'}],c:[['Balik ke gua','gu']]},
+batu:{bg:'tasik',fog:1,cast:['batu'],t:[['','Lumut tebal menutupi tulisan pada batu.']],c:[['Bersihkan lumut','batuA'],['Biarkan','ts']]},
+batuA:{bg:'tasik',fog:1,cast:['batu'],do:()=>set('kenal'),t:[['','Kamu menggosok lumut dengan lengan baju. Satu demi satu huruf muncul.'],['','"INDERA. Dia berjaga supaya kami boleh tidur. Janji kami: setiap musim menuai, kami akan datang."'],['aku','Kami yang berjanji. Kami yang lupa.']],to:'ts'},
+batu2:{bg:'tasik',fog:1,cast:['batu'],t:[['','"Janji kami: setiap musim menuai, kami akan datang."']],to:'ts'},
+naga:{bg:'tasik',fog:1,cast:['naga'],t:[['','Naga Seri tidur nyenyak. Sisiknya kusam. Nafasnya sangat perlahan, seperti sungai di kampung kamu.']],to:'ts'},
+raja:{bg:'tasik',fog:1,cast:['raja'],t:[['raja','Seratus tahun. Dan sekarang baru kamu datang, sebab kamu DAHAGA.'],['raja','Geliga ini milik aku. Biar kamu semua rasa bagaimana ditinggalkan.']],c:[['Mainkan serunai dan sebut namanya','damai',()=>has('serunai')&&has('kenal')],['Pulangkan geliga itu!','rajaF0'],['Saya belum bersedia','ts']]},
+rajaF0:{bg:'tasik',fog:1,cast:['raja'],t:[['raja','Datang dan ambillah.'],['','Kabus berputar di sekeliling kamu. Pelita kamu menyala lebih terang.']],to:'rajaF'},
+rajaF:{bg:'tasik',fog:1,fight:'raja',win:'rajaW'},
+rajaW:{bg:'tasik',cast:['raja'],t:[['','Kabus runtuh seperti kain basah. Yang tinggal hanya seorang lelaki tua yang letih, memegang batu bercahaya.'],['raja','Ambillah. Aku pun sudah penat memegangnya.'],['','Geliga itu hangat di tangan kamu. Untuk sesaat, kamu dengar semua sungai di dunia. Kuasa sebesar ini...']],c:[['Pulangkan geliga, dan ajak dia pulang','maaf'],['Pulangkan geliga, dan pergi','jaga1'],['Simpan geliga untuk diri sendiri','tamak1']]},
+damai:{bg:'tasik',cast:['raja'],t:[['','Kamu meniup serunai. Bunyinya sumbang. Kamu bukan pemain yang bagus. Tetapi kabus berhenti bergerak.'],['aku','Indera. Itu nama kamu. Kami berjanji akan datang setiap musim menuai, dan kami lupa. Saya minta maaf.'],['raja','...Kamu tersilap not ketiga.'],['','Bahunya bergegar. Kamu tidak pasti sama ada dia ketawa atau menangis. Mungkin kedua-duanya.'],['raja','Seratus tahun, tiada siapa sebut nama itu.']],to:'maaf'},
+maaf:{bg:'tasik',cast:['naga','raja'],t:[['aku','Baliklah dengan saya. Nenek masak banyak sangat. Selalu.'],['raja','Dan tasik ini?'],['aku','Kita jaga bergilir-gilir. Tiada siapa patut berjaga seorang diri.'],['','Indera meletakkan geliga ke dalam air. Mata Naga Seri terbuka, sebesar bulan.'],['naga','Akhirnya. Aku mimpikan kamu berdua.']],to:'E1'},
+E1:{bg:'pesta',cast:['nenek','raja'],end:'pulang',t:[['','Air sampai ke kampung sebelum kamu. Kanak-kanak sudah berada di dalam sungai, menjerit kegembiraan.'],['nenek','Oh, Indera. Kamu kurus. Duduk. Makan.'],['','Sejak tahun itu, setiap musim menuai, seluruh kampung naik ke tasik membawa makanan dan lagu. Dan tiada siapa lagi bermain serunai seburuk kamu.']]},
+jaga1:{bg:'tasik',cast:['naga'],t:[['','Kamu meletakkan geliga ke dalam air dan berpaling. Apabila kamu menoleh semula, Indera sudah tiada. Hanya embun di atas batu.'],['naga','Sungai akan mengalir. Tetapi tasik ini perlukan penjaga, dan penjaganya sudah pergi.'],['aku','...Berapa lama?'],['naga','Selama ada orang yang mengingati kamu.']],to:'E2'},
+E2:{bg:'tasik',cast:['naga'],end:'penjaga',t:[['','Air kembali ke Kampung Seri Embun. Orang bersorak dan menyebut nama kamu.'],['','Kamu duduk di tepi tasik dengan pelita. Malam pertama tidak terlalu sunyi. Kamu memasang telinga, menunggu bunyi tapak kaki.']]},
+tamak1:{bg:'tasik',fog:1,cast:['raja'],t:[['raja','Aku pun pernah berkata, sekejap sahaja.'],['','Geliga itu menjadi semakin sejuk. Kabus naik dari kaki kamu. Kamu cuba melepaskannya, tetapi tangan kamu sudah menjadi kabus.']],to:'E3'},
+E3:{bg:'tasik',fog:1,cast:['raja'],end:'kabus',t:[['','Di kampung, orang bercerita tentang Raja Kabus yang baru. Tiada siapa tahu namanya.'],['','Kadang-kadang, pada waktu malam, seorang nenek berdiri di tepi hutan dan memanggil. Kamu hampir ingat nama itu.']]}
+};
+const ENDS={pulang:['Pulang bersama','Tiada siapa berjaga seorang diri.'],penjaga:['Penjaga baru','Sungai mengalir, dan kamu menunggu.'],kabus:['Raja Kabus yang baru','Geliga itu tidak pernah memberi apa-apa.']};
+const FOE={kabus:{n:'Kabus liar',hp:20,a:4,p:'aah'},belang:{n:'Pak Belang',hp:34,a:6,p:'aha'},kelawar:{n:'Kelawar batu',hp:32,a:5,p:'aaha'},raja:{n:'Raja Kabus',hp:66,a:7,p:'aharah'}};
+
+/* ================= LUKISAN ================= */
+const eye=(x,y,d=11,r=2.8,c='#2a1420')=>`<circle cx="${x-d}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x+d}" cy="${y}" r="${r}" fill="${c}"/>`;
+const org=o=>`<svg viewBox="0 0 120 230" preserveAspectRatio="xMidYMax meet"><ellipse cx="60" cy="226" rx="38" ry="5" fill="#0004"/>${o.back||''}<path d="M42 140h36l8 84H62l-2-50-2 50H34z" fill="${o.b}"/><path d="M60 140h18l8 84H62l-2-50z" fill="#0003"/>${o.skirt?`<path d="M38 138h44l10 86H28z" fill="${o.b}"/><path d="M66 138h16l10 86H72z" fill="#0002"/><path d="M32 200h56l1 7H31z" fill="#f4c95d"/>`:''}<path d="M34 92q26-14 52 0l14 58-13 4-7-24 3 32H37l3-32-7 24-13-4z" fill="${o.a}"/><path d="M68 87q12 1 18 5l14 58-13 4-7-24 3 32H70q6-40-2-75z" fill="#0002"/>${o.sash?`<path d="M36 134h48v13H36z" fill="${o.sash}"/><path d="M36 138h48" stroke="#f4c95d" stroke-width="2" stroke-dasharray="4 4"/>`:''}<circle cx="24" cy="155" r="7" fill="${o.s}"/><circle cx="96" cy="155" r="7" fill="${o.s}"/><path d="M52 76h16v14q-8 8-16 0z" fill="${o.s}"/><path d="M52 80q8 7 16 0v5q-8 7-16 0z" fill="#0002"/><ellipse cx="60" cy="56" rx="22" ry="25" fill="${o.s}"/>${eye(60,57,9)}${o.face||'<path d="M53 67q7 6 14 0" stroke="#2a1420" stroke-width="2.500" fill="none" stroke-linecap="round"/>'}${o.top||''}</svg>`;
+const SK=['#f0c39b','#d99a6c','#b87446'],LAMP='<path d="M96 156v10" stroke="#5c3a1c" stroke-width="3"/><circle cx="96" cy="179" r="22" fill="#ffe58a" opacity=".35"/><path d="M87 168h18l-3 22H90z" fill="#ffd95a"/><path d="M85 164h22v5H85zM88 190h16v5H88z" fill="#7a3b17"/>';
+const ART={
+ Melur:()=>org({s:SK[1],a:'#e8407a',b:'#0f8f8c',sash:'#480a25',top:'<path d="M36 62Q32 26 60 27t24 35q-4-18-14-22-12 8-26 6-6 6-8 16z" fill="#2b1420"/><circle cx="60" cy="24" r="9" fill="#2b1420"/><circle cx="72" cy="28" r="6" fill="#fff"/><circle cx="72" cy="28" r="2" fill="#f4c95d"/>'+(has('misi')?LAMP:'')}),
+ Awang:()=>org({s:SK[1],a:'#2f7fd1',b:'#23324a',sash:'#b3203c',top:'<path d="M37 56Q34 30 60 29t23 27q-6-12-14-14-14 6-24 2-6 4-8 12z" fill="#2b1420"/><path d="M36 44q24-13 48 0l1-11q-8-16-18-13l-9-9-3 9q-16-1-19 13z" fill="#b3203c"/><path d="M36 42q24-13 48 0" stroke="#f4c95d" stroke-width="3" fill="none"/>'+(has('misi')?LAMP:'')}),
+ nenek:()=>org({s:SK[0],a:'#7b4aa8',b:'#a8552e',skirt:1,back:'<path d="M14 224L20 120q-2-14 10-12" stroke="#7a4a22" stroke-width="6" fill="none" stroke-linecap="round"/>',top:'<path d="M34 100Q28 26 60 26t26 74q-10 8-14-2 14-52-12-56-26 4-12 56-4 10-14 2z" fill="#f3e6ef"/><path d="M44 72l-5 3M76 72l5 3" stroke="#b98663" stroke-width="2"/>'}),
+ mat:()=>org({s:SK[2],a:'#d8dde2',b:'#3b4a5c',sash:'#6b3b1d',face:'<path d="M46 66q14-9 28 0-4 7-14 4-10 3-14-4z" fill="#2b1420"/>',top:'<path d="M38 46q-1-20 22-20t22 20q-22-8-44 0z" fill="#23232b"/>'}),
+ siti:()=>org({s:SK[1],a:'#ffb52e',b:'#e8407a',skirt:1,face:'<ellipse cx="60" cy="69" rx="5" ry="4" fill="#7d1430"/>',top:'<path d="M37 60Q34 30 60 30t23 30q-6-14-23-16-17 2-23 16z" fill="#2b1420"/><circle cx="32" cy="54" r="10" fill="#2b1420"/><circle cx="88" cy="54" r="10" fill="#2b1420"/><circle cx="38" cy="46" r="4" fill="#e8407a"/><circle cx="82" cy="46" r="4" fill="#e8407a"/>'}),
+ dayang:()=>org({s:'#c9efe4',a:'#38b8b0',b:'#7fe0d0',skirt:1,sash:'#f4c95d',back:'<ellipse cx="60" cy="120" rx="60" ry="104" fill="#aef5ff" opacity=".2"/><path d="M34 50Q20 130 36 176h48q16-46 2-126z" fill="#1c3f58"/>',top:'<path d="M36 64Q32 26 60 27t24 37q-6-20-24-24-18 4-24 24z" fill="#1c3f58"/><path d="M38 36l6-18 8 12 8-18 8 18 8-12 6 18q-22-10-44 0z" fill="#f4c95d"/>'}),
+ raja:()=>`<svg viewBox="0 0 150 230" preserveAspectRatio="xMidYMax meet"><path d="M4 228q14-26 10-60 8-74 60-82 54 8 62 82-4 34 12 60z" fill="#5d6a8c"/><path d="M86 88q44 16 50 80-4 34 12 60h-46q12-76-16-140z" fill="#0003"/><path d="M40 228q-8-70 34-128 42 58 34 128z" fill="#39415f"/><path d="M74 100v128" stroke="#8fa0c8" stroke-width="2" stroke-dasharray="5 6"/><ellipse cx="74" cy="60" rx="24" ry="28" fill="#c7cfe2"/>${eye(74,60,10,4,'#3ff0ff')}<path d="M62 50l9 4M86 50l-9 4" stroke="#39415f" stroke-width="3.500"/><path d="M52 74q22 14 44 0-2 44-22 54-20-10-22-54z" fill="#eef2fa"/><path d="M46 50l-6-34 16 12 18-22 18 22 16-12-6 34q-28-14-56 0z" fill="#8fa0c8"/><circle cx="74" cy="26" r="5" fill="#3ff0ff"/><circle cx="122" cy="150" r="24" fill="#3ff0ff" opacity=".3"/><circle cx="122" cy="150" r="12" fill="#d9fdff"/><path d="M106 160q16 12 32-2l4 8q-20 16-38 2z" fill="#c7cfe2"/></svg>`,
+ kancil:()=>`<svg viewBox="0 0 150 140" preserveAspectRatio="xMidYMax meet"><ellipse cx="76" cy="136" rx="52" ry="4" fill="#0004"/><path d="M46 90l-4 45M60 92l2 43M100 90l-2 45M112 86l6 49" stroke="#7a4522" stroke-width="7" stroke-linecap="round"/><path d="M28 84q0-32 46-30 30-4 44 8l6 22q-8 22-52 20-42 2-44-20z" fill="#b8703a"/><path d="M40 98q34 12 76-2-10 10-40 10-26 0-36-8z" fill="#f6dfbd"/><path d="M98 66q2-34 18-44l16 12q-6 30-14 44z" fill="#b8703a"/><path d="M98 32q12-18 30-10 16 8 18 20-14 10-30 6-16-2-18-16z" fill="#c98148"/><path d="M104 24q-12-14-20-8 2 16 18 16zM118 20q0-16 10-16 6 10-2 20z" fill="#a4602e"/><circle cx="122" cy="32" r="5" fill="#2a1420"/><circle cx="124" cy="30" r="1.600" fill="#fff"/><circle cx="145" cy="41" r="3.500" fill="#2a1420"/><path d="M28 80q-10-2-10 8" stroke="#f6dfbd" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
+ belang:()=>`<svg viewBox="0 0 200 180" preserveAspectRatio="xMidYMax meet"><ellipse cx="100" cy="175" rx="84" ry="5" fill="#0004"/><path d="M160 150q40-10 26-60" stroke="#e8812a" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M40 172q-6-74 50-88 66-2 84 88z" fill="#e8812a"/><path d="M130 90q34 20 44 82h-34q4-50-10-82z" fill="#0002"/><path d="M66 172q-6-44 20-60 28 14 24 60z" fill="#fff1dc"/><path d="M132 100l22 18M140 122l24 14M146 146l22 8" stroke="#2a1420" stroke-width="7" stroke-linecap="round"/><path d="M58 172v-34M112 172v-34" stroke="#e8812a" stroke-width="24" stroke-linecap="round"/><path d="M102 142h20" stroke="#ff6f8d" stroke-width="7"/><circle cx="50" cy="28" r="14" fill="#e8812a"/><circle cx="122" cy="28" r="14" fill="#e8812a"/><circle cx="50" cy="28" r="7" fill="#7a3414"/><circle cx="122" cy="28" r="7" fill="#7a3414"/><ellipse cx="86" cy="60" rx="48" ry="43" fill="#e8812a"/><path d="M86 18v20M72 22l4 14M100 22l-4 14M40 56l16 4M40 72l16-2M132 56l-16 4M132 72l-16-2" stroke="#2a1420" stroke-width="6" stroke-linecap="round"/><ellipse cx="86" cy="82" rx="27" ry="19" fill="#fff1dc"/><path d="M77 70h18l-9 10z" fill="#7a3414"/><path d="M86 80v6q-8 8-16 2M86 86q8 8 16 2" stroke="#2a1420" stroke-width="3" fill="none"/>${eye(86,57,20,5)}<path d="M56 46l18 5M116 46l-18 5" stroke="#2a1420" stroke-width="4" stroke-linecap="round"/></svg>`,
+ comot:()=>`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet"><path d="M76 88q26-8 14-40" stroke="#e08a34" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M22 96q-2-42 28-44 30 2 28 44z" fill="#f09b42"/><path d="M38 96q0-24 12-26 12 2 12 26z" fill="#fff1dc"/><path d="M24 34L22 8l18 12zM76 34l2-22-8 6-2-6-10 10z" fill="#e08a34"/><ellipse cx="50" cy="38" rx="28" ry="24" fill="#f09b42"/><path d="M50 14v10M41 16l2 9M59 16l-2 9" stroke="#b8611c" stroke-width="4" stroke-linecap="round"/>${eye(50,38,12,4)}<path d="M46 45h8l-4 5z" fill="#b8405a"/><path d="M34 32l10 2M66 32l-10 2" stroke="#2a1420" stroke-width="2.500"/></svg>`,
+ kabus:()=>`<svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax meet"><path d="M10 120q-8-30 20-36-4-40 34-44 14-34 48-18 30 14 22 44 28 12 16 44-8 24-34 18-12 20-36 8-22 14-38-2-26 6-32-14z" fill="#dfe9f5" opacity=".92"/><path d="M104 20q36 14 30 46 28 12 16 44-8 24-34 18 20-60-12-108z" fill="#8fa0c8" opacity=".5"/><path d="M50 62l22 9-20 10zM116 62l-22 9 20 10z" fill="#39415f"/><path d="M52 100q32-20 62 0-8 22-31 22-24 0-31-22z" fill="#39415f"/><path d="M62 97l6 9 6-11M92 95l6 11 6-9" fill="#dfe9f5"/></svg>`,
+ kelawar:()=>`<svg viewBox="0 0 240 140" preserveAspectRatio="xMidYMax meet"><path d="M106 60Q60 6 6 22q18 24 8 58 20-10 32 10 14-14 30 6 10-10 30 2zM134 60q46-54 100-38-18 24-8 58-20-10-32 10-14-14-30 6-10-10-30 2z" fill="#5a4a86"/><path d="M106 60Q60 30 14 80M106 66Q70 50 46 90M134 60q46-30 92 20M134 66q36-16 60 24" stroke="#3a2d60" stroke-width="3" fill="none"/><path d="M98 34L92 6l20 16h16l20-16-6 28z" fill="#75639f"/><ellipse cx="120" cy="66" rx="30" ry="42" fill="#75639f"/><path d="M130 28q22 12 20 40-4 36-26 40 18-40 6-80z" fill="#0002"/>${eye(120,50,12,6,'#aef5ff')}<path d="M106 68q14 10 28 0l-5 12-5-7h-8l-5 7z" fill="#fff"/></svg>`,
+ naga:()=>`<svg viewBox="0 0 260 170" preserveAspectRatio="xMidYMax meet"><path d="M96 160q4-90 60-88 50 4 44 84" stroke="#1f9d8a" stroke-width="34" fill="none"/><path d="M100 160q4-84 56-82 44 4 40 76" stroke="#8fe8c8" stroke-width="7" fill="none" stroke-dasharray="3 9"/><path d="M130 58l8-22 12 18 12-20 8 22 16-12 0 24z" fill="#f4c95d"/><path d="M8 142q-2-34 34-38 14-34 52-24 28 10 22 50-6 26-50 24-50 6-58-12z" fill="#27b39b"/><path d="M8 142q30 6 104-4-8 18-46 16-50 6-58-12z" fill="#8fe8c8"/><path d="M62 82Q58 44 30 34q12 28 14 60zM88 80q8-38 40-44-20 22-18 52z" fill="#f4c95d"/>${['maaf','jaga1','E2'].includes(S.n)?'<circle cx="62" cy="110" r="10" fill="#fff6c9"/><path d="M62 101q5 9 0 18-5-9 0-18z" fill="#0b3d3a"/>':'<path d="M52 112q10 8 20 0" stroke="#0b3d3a" stroke-width="4" fill="none" stroke-linecap="round"/>'}<circle cx="20" cy="124" r="3" fill="#0b3d3a"/><path d="M14 132q-16 6-12 26M26 136q-4 14 6 24" stroke="#f4c95d" stroke-width="3.500" fill="none" stroke-linecap="round"/></svg>`,
+ perigi:()=>`<svg viewBox="0 0 130 150" preserveAspectRatio="xMidYMax meet"><path d="M24 90V34M106 90V34" stroke="#6b3b1d" stroke-width="8"/><path d="M8 40L65 8l57 32z" fill="#a8552e"/><path d="M65 8l57 32H78z" fill="#0002"/><path d="M65 34v48" stroke="#e8d3a8" stroke-width="3"/><path d="M12 88h106l-6 58H18z" fill="#9aa3ad"/><path d="M12 88h106l-1 12H13z" fill="#c6cdd4"/><path d="M34 100v18M62 100v16M92 100v18M22 118h90M46 118v26M78 118v26" stroke="#717b87" stroke-width="3"/></svg>`,
+ pintu:()=>`<svg viewBox="0 0 170 220" preserveAspectRatio="xMidYMax meet"><path d="M6 220V90Q10 8 85 6t79 84v130z" fill="#4c4676"/><path d="M22 220V94q4-70 63-72t63 72v126z" fill="#8d86b8"/><path d="M104 24q42 12 44 70v126h-30q14-110-14-196z" fill="#0002"/><path d="M48 92h26v14H48zM96 92h26v14H96z" fill="#2c2750"/><circle cx="62" cy="99" r="5" fill="#aef5ff"/><circle cx="108" cy="99" r="5" fill="#aef5ff"/><path d="M76 104h18l6 28H70z" fill="#736ca2"/><path d="M54 150h62v18H54z" fill="#2c2750"/><path d="M66 150v18M85 150v18M104 150v18" stroke="#8d86b8" stroke-width="3"/><path d="M40 60q45-28 90 0" stroke="#f4c95d" stroke-width="4" fill="none" stroke-dasharray="8 6"/></svg>`,
+ peti:()=>`<svg viewBox="0 0 130 100" preserveAspectRatio="xMidYMax meet"><path d="M10 44Q12 12 65 12t55 32z" fill="#a8552e"/><path d="M10 44h110v52H10z" fill="#7a3b17"/><path d="M28 18v78M102 18v78M10 48h110" stroke="#f4c95d" stroke-width="6"/><path d="M54 40h22v22H54z" fill="#f4c95d"/><circle cx="65" cy="50" r="4" fill="#480a25"/></svg>`,
+ batu:()=>`<svg viewBox="0 0 130 170" preserveAspectRatio="xMidYMax meet"><path d="M14 170Q4 60 40 20q28-24 58 6 30 50 20 144z" fill="#8b97a8"/><path d="M84 14q42 34 34 156H90q14-90-6-156z" fill="#0002"/><path d="M38 60h48M34 78h58M34 96h50M32 114h60" stroke="#4d5869" stroke-width="5" stroke-dasharray="11 5 5 5"/>${has('kenal')?'':'<path d="M14 170Q8 90 30 74q12 16 26 4 10 20 30 6 14 10 22 2l10 84z" fill="#3f8f57"/>'}</svg>`
+};
+const tree=(x,s,c)=>`<path d="M${x-14*s} 400q${8*s}-150 ${-4*s}-420h${36*s}q${-10*s} 260 ${4*s} 420z" fill="${c}"/>`;
+const BG={
+ kampung:()=>`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5fb7d8"/><stop offset=".6" stop-color="#ffe3b0"/><stop offset="1" stop-color="#ffc58a"/></linearGradient></defs><path d="M-200-400h800v800h-800z" fill="url(#g)"/><circle cx="310" cy="110" r="36" fill="#fff4cf"/><path d="M-200 260Q-20 90 90 190T300 150 600 240V400H-200z" fill="#8fc7b4"/><path d="M-200 300Q60 200 220 262T600 250V400H-200z" fill="#5fae7d"/>
+ <g id="rm"><path d="M44 300V240h112v60" fill="#8a4f28"/><path d="M52 330V296M100 330V296M148 330V296" stroke="#5c3216" stroke-width="7"/><path d="M26 246L62 178h80l34 68z" fill="#b5542c"/><path d="M142 178l34 68h-52z" fill="#0002"/><path d="M56 172l10 12M148 172l-10 12" stroke="#5c3216" stroke-width="5"/><path d="M60 256h22v26H60zM118 256h22v26h-22z" fill="#ffe08a"/><path d="M90 254h20v46H90z" fill="#4a2510"/></g><use href="#rm" transform="translate(226 12) scale(.9)"/>
+ <path d="M-200 318Q100 296 600 320V400H-200z" fill="#d9a562"/><path d="M-200 352Q160 332 600 356V400H-200z" fill="#c98f4c"/>`,
+ hutan:()=>`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d4a48"/><stop offset="1" stop-color="#8fd8a0"/></linearGradient></defs><path d="M-200-400h800v800h-800z" fill="url(#g)"/><path d="M150-60L90 400h90zM250-60l20 460h90z" fill="#e8ffd0" opacity=".16"/>${[-120,-30,60,140,220,300,390,470].map(x=>tree(x,.5,'#4fa886')).join('')}<path d="M-200 300Q100 270 600 304V400H-200z" fill="#3f9d6c"/>${[-80,24,372,480].map(x=>tree(x,1.100,'#14504a')).join('')}<path d="M-60-80Q60 80 130-30 210 60 270-40 350 80 460-60V-400H-60z" fill="#0b3d3c"/><path d="M96-30q8 90-4 150M296-20q-10 70 2 120" stroke="#0b3d3c" stroke-width="4" fill="none"/><path d="M-200 340Q100 312 600 344V400H-200z" fill="#1f6f52"/>${[10,70,330,390].map(x=>`<path d="M${x} 362q-30-34-44-20 24 0 44 20zM${x} 362q30-34 44-20-24 0-44 20zM${x} 362q-6-44 4-52 6 20-4 52z" fill="#5fc27c"/>`).join('')}`,
+ gua:()=>`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#241c4a"/><stop offset="1" stop-color="#6a5aa8"/></linearGradient></defs><path d="M-200-400h800v800h-800z" fill="url(#g)"/><ellipse cx="200" cy="200" rx="190" ry="150" fill="#8f7fd0" opacity=".45"/><path d="M-200-400h800V40l-40 70-34-80-40 120-46-130-50 60-40-70-44 150-40-140-50 70-36-60-50 100-30-90z" fill="#1c1540"/><path d="M-200 320Q80 290 220 316T600 310V400H-200z" fill="#3d3278"/><path d="M-200 352Q100 330 600 356V400H-200z" fill="#2c2360"/>${[[20,340,1],[378,336,1.200],[150,322,.6],[262,320,.7]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="-20" rx="60" ry="50" fill="#5fe8ff" opacity=".18"/><path d="M-26 6l-10-50 14-16 14 20 2 46z" fill="#4fd0ee"/><path d="M-6 6l-2-80 14-20 14 24-4 76z" fill="#8ff0ff"/><path d="M6-94l14 24-4 76H4z" fill="#2fa8d0"/><path d="M18 6l6-44 14-10 4 18-12 36z" fill="#4fd0ee"/></g>`).join('')}`,
+ tasik:()=>`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1d3557"/><stop offset="1" stop-color="#9ad1d4"/></linearGradient></defs><path d="M-200-400h800v800h-800z" fill="url(#g)"/><circle cx="110" cy="100" r="52" fill="#eafcff"/><circle cx="110" cy="100" r="78" fill="#eafcff" opacity=".16"/><path d="M-200 270L-60 120 40 230 150 90 260 220 340 130 600 280V400H-200z" fill="#5d8fa8"/><path d="M150 90l110 130-60 60-60-100z" fill="#0002"/><path d="M-200 262h800v140h-800z" fill="#2f6f8c"/><path d="M60 276h100M84 292h56M96 308h34" stroke="#eafcff" stroke-width="5" stroke-linecap="round" opacity=".6"/><path d="M-200 356Q80 326 240 350T600 340V400H-200z" fill="#27405a"/>${[6,24,384,400].map(x=>`<path d="M${x} 370q-4-60 4-110" stroke="#1b2f45" stroke-width="4" fill="none"/><path d="M${x+3} 262q5 14 0 30-6-14 0-30z" fill="#6b3b1d" stroke="#6b3b1d" stroke-width="5"/>`).join('')}`};
+BG.pesta=()=>BG.kampung()+`<path d="M-100 90Q50 150 200 90T500 90" stroke="#480a25" stroke-width="2" fill="none"/>${[...Array(9)].map((_,i)=>`<circle cx="${20+i*45}" cy="${104+(i%4<2?14:-10)}" r="10" fill="${['#e8407a','#ffd95a','#0f8f8c'][i%3]}"/>`).join('')}<path d="M-200 348Q80 330 200 350T600 344V372Q300 360 -200 376z" fill="#4fb7d8"/>`;
+
+/* ================= BUNYI ================= */
+let ac=null;const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}};
+const tone=(f,at=0,len=.2,v=.08,ty='triangle',to=f)=>{if(!ac||mute)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)};
+const SC=[0,2,4,7,9,12],MODE={kampung:262,hutan:196,gua:220,tasik:175,pesta:294};let bt=0;
+setInterval(()=>{if(document.hidden||screen!=='play')return;const b=MODE[(N[S.n]||{}).bg]||220;if(bt%4!==2)tone(b*2**(SC[rnd(6)]/12),0,1.100,.03,'sine');if(bt%8===0)tone(b/2,0,1.800,.04,'sine');bt++},480);
+
+/* ================= PAPARAN ================= */
+const val=v=>typeof v==='function'?v():v,node=()=>N[S.n];
+const sprite=(k,x,h,cls='',tag='div',ex='',bot=4)=>`<${tag} class="${cls}" ${ex} style="left:${x}%;height:${h}%;bottom:${bot}%;width:${h>50?34:30}%">${(ART[k]||ART[S.hero])()}`;
+const btn=(t,a,cls='',dis='')=>`<button data-a="${a}" class="${cls}" ${dis?'disabled':''}>${t}</button>`;
+const place=n=>{$('bg').innerHTML=(BG[n.bg]||BG.hutan)();$('fog').innerHTML=n.fog?'<g fill="#eef6fa" opacity=".34"><ellipse cx="90" cy="300" rx="190" ry="26"/><ellipse cx="330" cy="250" rx="170" ry="20"/><ellipse cx="240" cy="360" rx="240" ry="24"/></g>':''};
+const show=()=>{screen='play';$('app').className='';$('ov').hidden=true;const n=node();place(n);$('foe').hidden=!S.b;$('hpt').textContent=`${S.hero}: nyawa ${S.hp}/${S.max}`;$('hpb').style.width=S.hp/S.max*100+'%';$('pn').scrollTop=0;$('ac').className='';
+ if(S.b)return showFight();
+ if(n.hub){$('sp').innerHTML=n.s.map((s,i)=>!s.if||s.if()?sprite(s.s,s.x,s.h,'','button',`data-a="s${i}" aria-label="${s.l}"`,s.b||4)+`<span>${s.l}</span></button>`:'').join('');
+  $('nm').textContent={kampung:'Kampung Seri Embun',hutan:'Hutan Kabus',gua:'Gua Kristal',tasik:'Tasik Embun'}[n.bg];$('tx').className='';$('tx').textContent=val(n.g)+'\nKetuk sesiapa atau apa-apa untuk mendekatinya.';
+  $('ac').innerHTML=choices(n);return}
+ const[w,t]=n.t[S.i],last=S.i>=n.t.length-1,cast=n.cast||[],solo=!cast.length;
+ $('sp').innerHTML=sprite(S.hero,solo?50:18,62,w&&w!=='aku'?'dim':'')+'</div>'+cast.map((k,i)=>sprite(k,cast.length>1?52+i*30:72,{kancil:36,comot:24,belang:52,kelawar:44,perigi:42,peti:34,batu:46,naga:50,siti:48,kabus:50,pintu:70}[k]||64,w&&w!==k?'dim':'')+'</div>').join('');
+ $('nm').textContent=w?val(WHO[w]):'';$('nm').hidden=!w;$('tx').className=w?'':'na';$('tx').textContent=t;
+ const many=last&&n.c&&n.c.filter(c=>!c[2]||c[2]()).length>3;$('ac').className=many?'two':'';$('ac').innerHTML=last&&n.c?choices(n):btn(last&&n.end?'Lihat penamat':'Terus','next','nx')};
+const choices=n=>(n.c||[]).map((c,i)=>!c[2]||c[2]()?btn(c[0],'c'+i):'').join('');
+const go=k=>{k=val(k);S.n=k;S.i=0;const n=N[k];if(n.do)n.do();if(n.fight)start(n.fight);show();save()};
+
+/* ================= PERTARUNGAN (ikut giliran) ================= */
+const start=e=>{const f=FOE[e];heal();S.b={e,hp:f.hp,max:f.hp,turn:0,ten:1,cd:0,log:`${f.n} menghalang jalan kamu!`,over:''};if(e==='raja'&&has('sahabat')){S.b.hp-=14;S.b.log='Pak Belang mengaum dari celah kabus dan menerkam dahulu! Raja Kabus hilang 14 nyawa.'}};
+const heavy=()=>{const p=FOE[S.b.e].p;return p[S.b.turn%p.length]==='h'};
+const showFight=hit=>{const b=S.b,f=FOE[b.e];$('foe').hidden=false;$('fn').textContent=f.n;$('fb').style.width=b.hp/b.max*100+'%';$('hpt').textContent=`${S.hero}: nyawa ${S.hp}/${S.max}`;$('hpb').style.width=S.hp/S.max*100+'%';
+ $('sp').innerHTML=sprite(S.hero,20,54,hit&&hit[1]?'hit':'')+'</div>'+(has('kancil')?sprite('kancil',42,24)+'</div>':'')+sprite(b.e,74,{kabus:48,belang:54,kelawar:42,raja:64}[b.e],hit&&hit[0]?'hit':'','div','',b.e==='kelawar'?20:4)+'</div>';
+ $('nm').hidden=true;$('tx').className='';
+ if(b.over){$('tx').textContent=b.log;$('ac').className='';$('ac').innerHTML=b.over==='win'?btn('Terus','win','nx'):btn('Cuba lagi','retry','nx')+btn('Undur dulu','flee');return}
+ $('tx').textContent=b.log+'\n'+(heavy()?`${f.n} sedang mengumpul tenaga. Serangan kuat akan datang, elok tangkis!`:`${f.n} bersedia untuk menyerang.`);
+ $('ac').className='two';$('ac').innerHTML=btn('Serang<small>Tambah 1 tenaga</small>','atk')+btn(`Jurus pelita<small>Guna 2 tenaga (ada ${b.ten})</small>`,'jur','',b.ten<2)+btn('Tangkis<small>Cedera kurang, +1 tenaga</small>','grd')+btn(`Ubat (${S.ubat})<small>Pulih 18 nyawa</small>`,'ubt','',!S.ubat||S.hp>=S.max)+(has('kancil')?btn(b.cd?`Tipu helah<small>Tunggu ${b.cd} giliran</small>`:'Tipu helah Kancil<small>Musuh terlepas giliran</small>','kan','',b.cd):'')};
+const act=a=>{const b=S.b,f=FOE[b.e];if(!b||b.over)return;let d=0,L='',g=false,st=false;
+ if(a==='atk'){d=S.atk+rnd(3);b.ten=Math.min(4,b.ten+1);L=`Kamu menyerang. ${f.n} hilang ${d} nyawa.`;tone(300,0,.12,.1,'triangle',140)}
+ else if(a==='jur'){if(b.ten<2)return;b.ten-=2;d=Math.round(S.atk*2.300)+rnd(4);L=`Cahaya pelita meletus! ${f.n} hilang ${d} nyawa.`;[523,784,1047].forEach((q,i)=>tone(q,i*.06,.25))}
+ else if(a==='grd'){g=true;b.ten=Math.min(4,b.ten+1);L='Kamu bersedia menangkis.';tone(220,0,.12)}
+ else if(a==='ubt'){if(!S.ubat)return;S.ubat--;S.hp=Math.min(S.max,S.hp+18);L='Kamu minum ubat dan berasa lebih segar.';tone(440,0,.2,.08,'sine',660)}
+ else if(a==='kan'){if(b.cd)return;st=true;b.cd=4;L=`"Tengok belakang!" jerit Kancil. ${f.n} menoleh dan terlepas giliran.`;tone(700,0,.15,.08,'triangle',900)}
+ b.hp=Math.max(0,b.hp-d);if(b.cd&&!st)b.cd--;let hurt=0;
+ if(b.hp<=0){S.max+=3;S.atk+=1;heal();b.over='win';b.log=L+`\n${b.e==='belang'?'Pak Belang mengalah.':f.n+' tewas.'} Kamu menjadi lebih kuat: nyawa penuh +3, serangan +1.`;[523,659,784,1047].forEach((q,i)=>tone(q,.1+i*.12,.3))}
+ else{if(!st){const h=heavy();hurt=Math.max(1,Math.round((f.a+rnd(3))*(h?1.900:1)*(g?.3:1))-S.def);S.hp=Math.max(0,S.hp-hurt);L+=`\n${f.n} ${h?'menyerang dengan kuat':'membalas'}. Kamu hilang ${hurt} nyawa.`;tone(130,.15,.25,.1,'sawtooth',80)}b.turn++;b.log=L;if(S.hp<=0){b.over='lose';b.log=L+'\nKamu rebah, tetapi pelita belum padam. Bangun dan cuba lagi. Kamu dapat 1 ubat tambahan.'}}
+ showFight([d>0,hurt>0]);save()};
+
+/* ================= MENU ================= */
+const title=()=>{screen='title';$('app').className='off';const cont=S.n!=='mula'||S.i>0;place({bg:'tasik',fog:1});$('foe').hidden=true;$('sp').innerHTML=sprite('naga',58,46,'','div','',12)+'</div>'+sprite(S.hero,22,50)+'</div>';$('ov').hidden=false;$('ov').className='ti';const k=Object.keys(ends);
+ $('ov').innerHTML=`<h1>Geliga naga</h1><div class="col"><p>Sungai kampung kering, dan geliga naga hilang. Pilihan kamu menentukan bagaimana cerita ini berakhir.</p>${cont?btn('Sambung cerita','cont','big g')+btn('Mula cerita baru','fresh','ln'):`<p>Siapa yang pergi mencarinya?</p><div class="row">${btn('Melur','hMelur','big g')}${btn('Awang','hAwang','big g')}</div>`}${k.length?`<p>Penamat dijumpai: ${k.length} daripada 3</p>`:''}</div>`};
+const bag=()=>{screen='menu';const it=[['Ubat ('+S.ubat+')','Pulih 18 nyawa dalam pertarungan.'],has('misi')&&['Pelita','Pemberian Nenek. Kabus takut pada cahayanya.'],has('nasi')&&['Nasi bungkus','Masih hangat. Mungkin ada yang lapar.'],has('parang')&&['Parang','Serangan +2.'],has('perisai')&&['Perisai kayu','Serangan musuh kurang 2.'],has('comot')&&!has('pulangcomot')&&['Comot','Kucing Siti, dalam beg kamu. Bawa dia balik ke kampung.'],has('pulangcomot')&&['Gelang azimat','Nyawa penuh +6.'],has('serunai')&&['Serunai Indera','Milik penjaga tasik yang dilupakan.'],has('kancil')&&['Sang Kancil','Sahabat. Memperdaya musuh.'],has('sahabat')&&['Pak Belang','Sahabat. Akan datang apabila diperlukan.']].filter(Boolean);
+ $('ov').hidden=false;$('ov').className='me';$('ov').innerHTML=`<h2>Beg ${S.hero}</h2><p>Nyawa penuh ${S.max}, serangan ${S.atk}</p><dl>${it.map(i=>`<div><dt>${i[0]}</dt><dd>${i[1]}</dd></div>`).join('')}</dl>${btn('Tutup beg','close','big g')}<div class="row">${btn('Bunyi: '+(mute?'tutup':'buka'),'mute','ln')}${btn('Skrin tajuk','title','ln')}</div>`;$('ov').scrollTop=0};
+const ending=k=>{ends[k]=1;S.end=k;save();screen='end';$('app').className='off';$('ov').hidden=false;$('ov').className='ti';const e=ENDS[k];
+ $('ov').innerHTML=`<h1 style="font-size:44px">${e[0]}</h1><div class="col"><p>${e[1]}</p><p>Penamat dijumpai: ${Object.keys(ends).length} daripada 3</p>${btn('Balik ke tasik, cuba pilihan lain','back','big g')}${btn('Mula cerita baru','new','ln')}</div>`};
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;wake();if(b.id==='bag'){if(screen==='play')bag();return}const a=b.dataset.a,n=node();if(!a)return;
+ if(screen==='play'&&!S.b)tone(520,0,.08,.05,'sine');
+ if(a==='next'){if(S.i<n.t.length-1){S.i++;show();save()}else if(n.end)ending(n.end);else go(n.to)}
+ else if(/^c\d/.test(a))go(n.c[+a.slice(1)][1]);else if(/^s\d/.test(a))go(n.s[+a.slice(1)].go);
+ else if(a==='win'){S.b=null;go(n.win)}
+ else if(a==='retry'){S.ubat++;start(n.fight);show();save()}
+ else if(a==='flee'){S.b=null;S.ubat++;heal();go({hutan:'ht',gua:'gu',tasik:'ts'}[n.bg])}
+ else if(a==='cont'){if(S.end)ending(S.end);else show()}else if(a==='close')show();
+ else if(a==='title')title();else if(a==='mute'){mute=!mute;save();bag()}
+ else if(a==='fresh'){$('ov').innerHTML=`<h1 style="font-size:40px">Mula semula?</h1><div class="col"><p>Cerita sekarang akan hilang. Penamat yang sudah dijumpai kekal.</p>${btn('Jangan, sambung','cont','big g')}${btn('Ya, mula baru','new','ln')}</div>`}
+ else if(a==='new'){S=NEW(S.hero);save();title()}
+ else if(a==='back'){S.end=null;S.b=null;heal();go('ts')}
+ else if(a[0]==='h'){S=NEW(a.slice(1));go('mula')}
+ else act(a)});
+const boot=d=>{let s=d&&d.S?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('geliga-naga'))}catch(e){}
+ if(s&&s.S&&N[s.S.n]){S={...NEW(),...s.S};ends=s.ends||{};mute=!!s.mute}
+ if(d&&d.playing&&!S.end)show();else title()};
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,ends,mute,playing:screen==='play'||screen==='menu'}));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
