@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bayu 3D</title>
+<meta name="claude:search" content="Animasi aksi 3D gaya anime yang berulang selama 8 saat: ninja asli bernama Bayu melompat di atas pokok waktu senja dengan pusaran angin biru di tapak tangan. Penonton boleh seret untuk memusing kamera, cubit untuk zum, jeda, gerak perlahan dan pilih masa. Interactive toon-shaded Three.js animation.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#130d22;color:#fff3dc;font:600 15px/1.3 system-ui,sans-serif;overflow:hidden}
+#p{height:100dvh;display:flex;flex-direction:column;align-items:center}
+#k{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
+canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:9/16;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+nav{width:100%;max-width:560px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+button{min-height:44px;padding:0 14px;border:1px solid #6a5580;border-radius:8px;background:#281c3d;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#ffb431;color:#281c3d;border-color:#ffb431}button:focus-visible,input:focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
+input{flex:1 1 100%;min-height:28px;accent-color:#ffb431}
+</style></head><body><div id="p"><div id="k"><canvas id="c" aria-label="Animasi Bayu. Seret untuk memusing kamera."></canvas></div>
+<nav><input id="masa" type="range" min="0" max="7.99" step="0.01" value="0" aria-label="Masa"><button id="main">Jeda</button><button id="perlahan" aria-pressed="false">Perlahan</button><button id="semula">Kamera asal</button></nav></div>
+<script type="module">/*SKRIP*/</script></body></html>

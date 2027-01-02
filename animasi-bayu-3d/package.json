@@ -1,0 +1,8 @@
+{
+  "name": "animasi-bayu-3d",
+  "private": true,
+  "type": "module",
+  "scripts": { "bina": "node bina.mjs", "video": "node bina.mjs && node render.mjs" },
+  "dependencies": { "three": "^0.180.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
